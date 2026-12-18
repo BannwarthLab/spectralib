@@ -15,3 +15,24 @@ include:
   - local: .gitlab/tcgm-cicd-per-python.yml
     rules:
       - exists: [.gitlab/tcgm-cicd-per-python.yml]
+
+# The dataset browser (browse_dataset) as static pages under browse/, next to the docs.
+spectralib-browse:
+  stage: test
+  extends: .tcgm-cicd-reference-job
+  script:
+    - python -P -m spectralib.scripts.browse_dataset --export tcgm-cicd-pages/spectralib-browse/browse
+  artifacts:
+    paths: [tcgm-cicd-pages/]
+    expire_in: 1 week
+
+# docs-sphinx's list of jobs that bring files for the site, and spectralib-browse.
+pages:
+  needs:
+    - {job: tcgm-cicd-sphinx, optional: true}
+    - {job: tcgm-cicd-hugo, optional: true}
+    - {job: tcgm-cicd-mdbook, optional: true}
+    - {job: tcgm-cicd-doxygen, optional: true}
+    - {job: tcgm-cicd-sphinx-doxygen, optional: true}
+    - {job: tcgm-cicd-coverage-badge, optional: true}
+    - spectralib-browse

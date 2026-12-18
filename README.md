@@ -8,6 +8,7 @@
   <a href="https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/pipelines"><img src="https://img.shields.io/gitlab/pipeline-status/rwth-bannwarthlab%2Fspectralib?gitlab_url=https://gitlab.git.nrw&branch=main" alt="Pipeline"></a>
   <img src="https://rwth-bannwarthlab.pages.git.nrw/spectralib/coverage.svg" alt="Coverage">
   <a href="https://rwth-bannwarthlab.pages.git.nrw/spectralib"><img src="https://img.shields.io/badge/docs-pages-blue" alt="Documentation"></a>
+  <a href="https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/"><img src="https://img.shields.io/badge/browse-dataset-0aa1ca" alt="Browse the dataset"></a>
   <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue" alt="Python versions">
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-BSD--3--Clause-blue" alt="Code license: BSD-3-Clause"></a>
   <a href="data/LICENSE"><img src="https://img.shields.io/badge/data-CC%20BY%204.0-lightgrey" alt="Data license: CC BY 4.0"></a>
@@ -57,6 +58,13 @@ spec = read_spectrum("data/spectra/9/9_CPL.csv")   # x in nm, y, and the header 
 print(spec.metadata["molname"], spec.metadata["DOI"])
 ```
 
+Check the molecules in the database with the web-based GUI, [online](https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/) or on your computer:
+
+```bash
+pip install -e ".[browse]"
+browse_dataset
+```
+
 ---
 
 ## 📚 Documentation
@@ -69,6 +77,7 @@ Please see the [documentation](https://rwth-bannwarthlab.pages.git.nrw/spectrali
 | [File Description](https://rwth-bannwarthlab.pages.git.nrw/spectralib/dataset.html) | Declaration of the file format for spectroscopic data, name convention, and more |
 | [Tests for Data Consistency](https://rwth-bannwarthlab.pages.git.nrw/spectralib/testing.html) | Notes on tests done to ensure data consistency |
 | [spectralib Python Library](https://rwth-bannwarthlab.pages.git.nrw/spectralib/usage.html) | Install instructions and usage examples of the Python library |
+| [Browse the Dataset](https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/) | View the 3D structures next to their spectra in the web browser, and compare to other systems of the dataset |
 
 ---
 
@@ -97,7 +106,7 @@ Please cite the corresponding publication (M. Pauls, N. Maser, G. Feldmann, C. B
 
 - The structures were optimized with [xtb](https://github.com/grimme-lab/xtb) (version 6.7.0, GFN2-xTB level of theory).
 - The identifiers were computed with [MolBar](https://gitlab.git.nrw/rwth-bannwarthlab/molbar) (version 1.2.0) and [Open Babel](https://openbabel.org) (version 3.2.1).
-- `spectralib` builds on NumPy, SciPy and Matplotlib. 
+- `spectralib` builds on NumPy, SciPy and Matplotlib. `browse_dataset` draws the molecules with [xyzrender](https://github.com/aligfellow/xyzrender).
 
 The references are listed in the [documentation](https://rwth-bannwarthlab.pages.git.nrw/spectralib/acknowledgments.html).
 

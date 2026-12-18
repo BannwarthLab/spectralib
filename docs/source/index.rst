@@ -20,6 +20,8 @@ The repository is split into two parts:
 - Experimental spectroscopic data, Cartesian coordinates and fingerprints of the molecular systems investigated, located under ``data/spectra/<id>`` and ``data/structures/<id>`` (overview of all systems in :doc:`data`)
 - The Python library ``spectralib``, which can be used to read, analyze, plot and validate the data, located under ``src/spectralib`` (:doc:`usage`)
 
+To look at the structures and spectra in the web browser, and to compare systems, `browse the dataset online <https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/>`__. See :doc:`browse_dataset`.
+
 
 Further notes:
 
@@ -86,11 +88,12 @@ See :doc:`contributing` for the step-by-step guide.
    Home <self>
    data
    dataset
+   browse_dataset
    testing
    usage
    contributing
    citation
    acknowledgments
    funding
-   changelog
    references
+   changelog

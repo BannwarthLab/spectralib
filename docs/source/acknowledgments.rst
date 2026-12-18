@@ -31,6 +31,9 @@ The dataset and ``spectralib`` build on the following software and data. If you 
    * - Matplotlib
      - plotting in ``spectralib``
      - :cite:`hunterMatplotlib2DGraphics2007`
+   * - `xyzrender <https://github.com/aligfellow/xyzrender>`__ (MIT license)
+     - drawings of the molecules in ``browse_dataset``
+     - :cite:`goodfellowXyzgraph2026`
 
 Parts of the code and documentation were drafted or revised with the help of generative AI (Claude, Anthropic) and reviewed by the authors. The initial code base, research ideas, scientific content and the curation of all data are the authors' own work, and the authors take full responsibility for the content of this repository.
 
