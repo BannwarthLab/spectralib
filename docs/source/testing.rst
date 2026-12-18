@@ -101,6 +101,6 @@ Continuous integration
    * - Pipeline
      - Jobs
    * - GitLab (``.gitlab/.gitlab-ci.yml``)
-     - Apptainer images (Rocky Linux 10, Python 3.12–3.14): ``ruff``, ``mypy``, ``pytest`` with coverage, documentation built and published to GitLab Pages.
+     - Apptainer images Rocky Linux 10 with Python 3.12–3.14: ``ruff``, ``mypy``, ``pytest`` with coverage, documentation with link checks (published to GitLab Pages), and checks of the BibTeX files. Every entry must have a registered DOI, and its title must match the registered title. List an entry without a DOI in ``.gitlab/.nodoiignore``.
    * - `GitHub mirror <https://github.com/BannwarthLab/spectralib>`__ (``.github/workflows/tests.yml``)
      - pip and conda installs on Linux, macOS and Windows, fingerprint tests, building and installing the wheel.

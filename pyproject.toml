@@ -91,6 +91,7 @@ markers = [
 ]
 
 [tool.mypy]
+python_version = "3.12"
 exclude = ["docs"]
 ignore_missing_imports = true
 no_implicit_optional = false

@@ -9,4 +9,3 @@ docs/_build/
 docs/source/_generated/
 coverage.xml
 htmlcov/
-*.def
