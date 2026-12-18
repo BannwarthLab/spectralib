@@ -68,6 +68,8 @@ The library tests check the code of ``spectralib`` but do not check the data con
      - Jacobian, normalization, interpolation, unit conversion, IO related to parsing header, solvent names.
    * - ``test_plotting.py``, ``test_summarize_spectra.py``
      - Comparison plot of two different spectra (e.g. simulated vs experimental), checks ``summarize_spectra`` command on real and invalid files.
+   * - ``test_browse_dataset.py``
+     - Every structure can be drawn. A drawing always shows the enantiomer of the ``.xyz`` file: rotations are allowed, reflections are not. The server of ``browse_dataset`` only returns files of the dataset.
 
 ----
 
@@ -101,6 +103,6 @@ Continuous integration
    * - Pipeline
      - Jobs
    * - GitLab (``.gitlab/.gitlab-ci.yml``)
-     - Apptainer images Rocky Linux 10 with Python 3.12–3.14: ``ruff``, ``mypy``, ``pytest`` with coverage, documentation with link checks (published to GitLab Pages), and checks of the BibTeX files. Every entry must have a registered DOI, and its title must match the registered title. List an entry without a DOI in ``.gitlab/.nodoiignore``.
+     - Apptainer images Rocky Linux 10 with Python 3.12–3.14: ``ruff``, ``mypy``, ``pytest`` with coverage, documentation with link checks (published to GitLab Pages), the static copy of ``browse_dataset`` (``browse/``), and checks of the BibTeX files. Every entry must have a registered DOI, and its title must match the registered title. List an entry without a DOI in ``.gitlab/.nodoiignore``.
    * - `GitHub mirror <https://github.com/BannwarthLab/spectralib>`__ (``.github/workflows/tests.yml``)
      - pip and conda installs on Linux, macOS and Windows, fingerprint tests, building and installing the wheel.

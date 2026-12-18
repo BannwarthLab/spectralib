@@ -49,17 +49,8 @@ def write_solvent_table(release: str) -> None:
 # Generated from the spectrum headers: one row per system folder in data/spectra, the molecule
 # name from the header (CPL file preferred), the references from the header DOIs via the ``doi``
 # field of spectralib.bib, and footnote A where no LUM spectrum exists. Only what the data cannot
-# tell is kept here by hand:
-
-# Further references per system, e.g. corrections, as BibTeX keys of spectralib.bib.
-EXTRA_REFERENCES: dict[str, list[str]] = {
-    "5": ["islaCorrectionBis4aza6helicene2019"],
-    "6": ["islaCorrectionBis4aza6helicene2019"],
-    "7": ["islaCorrectionBis4aza6helicene2019"],
-    "8" : ["fujikiCorrectionFujikiQuestions2018"],
-    "9" : ["fujikiCorrectionFujikiQuestions2018"],
-    "46" : ["bossonCorrigendumPhysicochemicalElectronic2019"],
-}
+# tell is kept by hand: TRUNCATED below, and the corrections of articles in EXTRA_REFERENCES of
+# spectralib/scripts/browse_dataset.py, which exports them as citations.
 
 #: Systems whose geometry was simplified relative to the article (footnote ``B``).
 TRUNCATED: set[str] = {"19", "21", "22", "23", "25", "36", "37", "47"}
@@ -75,6 +66,8 @@ def _natural_key(name: str) -> list:
 def write_overview_table(release: str) -> None:
     """Render the systems of the dataset as an rST table for ``data.rst``."""
     from pybtex.database import parse_file
+
+    from spectralib.scripts.browse_dataset import EXTRA_REFERENCES
 
     bib = parse_file(str(HERE / "spectralib.bib"))
     doi_to_key = {e.fields["doi"].strip().lower(): k for k, e in bib.entries.items() if "doi" in e.fields}
@@ -135,6 +128,7 @@ def write_overview_table(release: str) -> None:
 
 PAST_VERSIONS: list[tuple[str, int, int, int]] = [
     ("0.1.0", 12, 13, 12),
+    ("1.0.0", 52, 51, 52),
 ]
 
 

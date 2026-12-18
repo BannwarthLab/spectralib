@@ -52,7 +52,7 @@ Adding a new system
        ``pytest tests -m dataset`` and open a merge request. In its description, state where the values come from (e.g. raw data from the authors, or digitised from a figure).
      - GitLab pipeline
 
-:sup:`A` Ideally structures should be optimized with GFN2-xTB (xtb 6.7.0). If this is not possible, please try to provide at least some structural information even in different file formats (e.g. crystal structures in ``.cif``). 
+:sup:`A` Ideally structures should be optimized with GFN2-xTB (xtb 6.8.0). If this is not possible, please try to provide at least some structural information even in different file formats (e.g. crystal structures in ``.cif``). 
 
 :sup:`B` If the structure was simplified relative to the article, add the system to ``TRUNCATED`` in ``docs/source/_ext/autotables.py``.
 

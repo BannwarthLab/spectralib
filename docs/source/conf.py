@@ -54,7 +54,7 @@ extensions = [
     "sphinx.ext.autosectionlabel",
     "sphinx_rtd_theme",
     "sphinxcontrib.bibtex",
-    "myst_parser",  # CHANGELOG.md in changelog.rst
+    "myst_parser",  # CHANGELOG.md in changelog.md
     "autotables",
 ]
 

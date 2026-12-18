@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spectralib"
-version = "1.0.0"
+version = "1.1.0"
 description = "Analysis Tools for Spectroscopic Data"
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -49,6 +49,11 @@ plot = [
     "matplotlib",
 ]
 
+# The scale and centre of the view are set in xyzrender's RenderConfig, which may change in 0.4.
+browse = [
+    "xyzrender>=0.3.8,<0.4",
+]
+
 # As of Nov 15, 2026 MolBar does not have a Windows wheel, so 
 # comp_fingerprints is unavailable on Windows at the moment.
 fingerprint = [
@@ -65,6 +70,7 @@ dev = [
     "build",
     "mypy",
     "matplotlib",
+    "xyzrender>=0.3.8,<0.4",
 ]
 
 docs = [
@@ -78,10 +84,14 @@ docs = [
 [project.scripts]
 comp_fingerprints = "spectralib.scripts.compute_fingerprints:main"
 summarize_spectra = "spectralib.scripts.summarize_spectra:main"
+browse_dataset = "spectralib.scripts.browse_dataset:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["spectralib*"]
+
+[tool.setuptools.package-data]
+"spectralib.scripts" = ["browse.html", "favicon.png"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

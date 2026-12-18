@@ -4,6 +4,13 @@ from pathlib import Path
 
 import pytest
 
+# On Linux, RDKit (used by xyzrender) crashes with a segmentation fault if Open Babel is loaded first.
+# The test modules load both, so load RDKit here, before them.
+try:
+    from rdkit import Chem  # noqa: F401
+except ImportError:  # xyzrender is not installed
+    pass
+
 DATA = Path(__file__).resolve().parents[1] / "data"
 
 

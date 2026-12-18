@@ -49,6 +49,7 @@ Add extras as needed:
 
    pip install "spectralib[plot] @ git+https://gitlab.git.nrw/rwth-bannwarthlab/spectralib.git"         # matplotlib
    pip install "spectralib[fingerprint] @ git+https://gitlab.git.nrw/rwth-bannwarthlab/spectralib.git"  # MolBar/Open Babel
+   pip install "spectralib[browse] @ git+https://gitlab.git.nrw/rwth-bannwarthlab/spectralib.git"          # browser interface
 
 Option 3: from a clone, for development
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
