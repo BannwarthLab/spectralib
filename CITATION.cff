@@ -19,9 +19,9 @@ authors:
     given-names: Christoph
     orcid: "https://orcid.org/0000-0003-3242-496X"
     affiliation: "Institute of Physical Chemistry, RWTH Aachen University"
-version: 1.0.0
+version: 1.1.0
 doi: 10.5281/zenodo.24260546
-date-released: 2026-11-15
+date-released: 2026-12-18
 license:
   - CC-BY-4.0
   - BSD-3-Clause

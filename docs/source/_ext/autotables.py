@@ -135,6 +135,7 @@ def write_overview_table(release: str) -> None:
 
 PAST_VERSIONS: list[tuple[str, int, int, int]] = [
     ("0.1.0", 12, 13, 12),
+    ("1.0.0", 52, 51, 52),
 ]
 
 
