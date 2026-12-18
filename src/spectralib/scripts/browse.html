@@ -67,7 +67,21 @@ button[aria-pressed=true] { background: var(--accent); border-color: var(--accen
 #charts { display: grid; gap: 14px; align-content: start; }
 .molecule { display: flex; flex-direction: column; }
 .molecule header { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
-.molecule footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; }
+.molecule footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
+.molecule footer button, .menu summary { padding: 4px 8px; }
+.molecule footer > span { flex: 1 1 150px; }
+.menu summary { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; color: var(--text); white-space: nowrap; }
+.menu > div { position: absolute; z-index: 1; right: 0; bottom: calc(100% + 4px); width: min(230px, 100%); padding: 4px; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px #0003; }
+.menu > div button { display: block; width: 100%; border: 0; text-align: left; }
+.menu > div button:hover { background: var(--page); }
+.menu > div span { display: block; }
+.menu > div p { margin: 4px 8px; }
+.fingerprint { display: flex; align-items: start; gap: 8px; border-top: 1px solid var(--grid); margin-top: 8px; padding-top: 8px; font-size: 12px; }
+.fingerprint details { flex: 1; min-width: 0; }
+.fingerprint summary { cursor: pointer; padding: 3px 0; }
+.fingerprint code { display: block; overflow-wrap: anywhere; max-height: 130px; overflow-y: auto; }
+.fingerprint button { padding: 2px 7px; }
 /* white in dark mode as well: xyzrender draws black bonds */
 .canvas { flex: 1; min-height: 210px; height: 0; margin: 10px 0 8px; background: #fff; border-radius: 8px; overflow: hidden; position: relative;
   cursor: grab; touch-action: none; user-select: none; color: #191919; }
@@ -194,6 +208,32 @@ function markList() {
   }
 }
 
+/** The name of the identifier; a click shows its text. */
+function fingerprint(name, text) {
+  const copy = el('button', {title: `Copy ${name}`, 'aria-live': 'polite', onclick: async () => {
+    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = 'Not copied'; }
+    setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
+  }}, 'Copy');
+  return el('div', {class: 'fingerprint'}, el('details', {}, el('summary', {}, name), el('code', {}, text)), copy);
+}
+/** Menu that saves the references of a system as a BibTeX file; each choice contains the one before. */
+function citations(s) {
+  const {dataset, structure, tools} = data.references, spectra = [...s.articles, ...dataset];
+  const save = keys => {
+    const url = URL.createObjectURL(new Blob([keys.map(k => data.bibtex[k] + '\n').join('\n')], {type: 'application/x-bibtex'}));
+    el('a', {href: url, download: `spectralib_${s.id}.bib`}).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    menu.open = false;
+  };
+  const choice = (name, text, keys) => el('button', {onclick: () => save(keys)}, el('strong', {}, `${name} (${keys.length})`), el('span', {class: 'muted'}, text));
+  const menu = el('details', {class: 'menu'}, el('summary', {}, 'Citations'), el('div', {},
+    el('p', {class: 'muted'}, 'Save as a BibTeX file:'),
+    choice('Spectra', 'Articles and spectralib', spectra),
+    choice('Spectra and structure', 'Also GFN2-xTB and xtb', [...spectra, ...structure]),
+    choice('All', 'Also MolBar, InChI, Open Babel and xyzrender', [...spectra, ...structure, ...tools])));
+  return menu;
+}
+
 // ---- molecules: xyzrender draws every orientation on the server ----
 function molecule(s) {
   let stem = s.structures[0]?.stem, rotation, zoom, busy = false, again = false, angle = 0, views;
@@ -248,6 +288,7 @@ function molecule(s) {
     const x = s.structures.find(x => x.stem === stem);
     caption.replaceChildren(...formula(x.formula), ` · ${x.atoms} atoms${s.charge ? ` · charge ${s.charge > 0 ? '+' : ''}${s.charge}` : ''}`);
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === stem));
+    fingerprints.replaceChildren(...[['InChI', x.inchi], ['MolBar', x.molbar]].filter(f => f[1]).map(f => fingerprint(...f)));
     reset();
   }
 
@@ -263,9 +304,11 @@ function molecule(s) {
 
   const tabs = el('span', {class: 'units', role: 'group', 'aria-label': 'Molecule'},
     ...(s.structures.length > 1 ? s.structures.map(x => el('button', {onclick: () => choose(x.stem)}, x.stem)) : []));
+  const fingerprints = el('div');
   const card = el('section', {class: 'card molecule'},
     el('header', {}, el('h2', {}, `${s.id}  ${s.name}`), caption, tabs), canvas,
-    el('footer', {class: 'muted'}, data.frames ? 'Drag sideways to rotate, scroll to zoom' : 'Drag to rotate, scroll to zoom', el('button', {onclick: reset}, 'Reset view')));
+    el('footer', {class: 'muted'}, el('span', {}, data.frames ? 'Drag sideways to rotate, scroll to zoom' : 'Drag to rotate, scroll to zoom'),
+      ...(Object.keys(data.bibtex).length ? [citations(s)] : []), el('button', {onclick: reset}, 'Reset view')), fingerprints);
   card.redraw = redraw;
   if (stem) choose(stem); else canvas.textContent = 'No structure in the dataset.';
   return card;
@@ -417,6 +460,9 @@ fetch('dataset.json').then(r => r.json()).then(loaded => {
   readAddress();
   addEventListener('hashchange', readAddress);
   addEventListener('resize', drawSpectra);
+  const closeMenus = e => document.querySelectorAll('.menu[open]').forEach(m => { if (e.key === 'Escape' || (!e.key && !m.contains(e.target))) m.open = false; });
+  addEventListener('pointerdown', closeMenus);
+  addEventListener('keydown', closeMenus);
   $('#query').addEventListener('input', filterList);
   $('#solvent').addEventListener('input', filterList);
   $('#hydrogens').addEventListener('change', () => cards.forEach(c => c.redraw()));

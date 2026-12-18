@@ -113,14 +113,14 @@ Example of a coordinate ``*.xyz`` file:
 .. code-block:: text
 
   29
-  energy: -39.268067357794 gnorm: 0.000486333281 xtb: 6.7.0 (75e6a61)
-  C           -8.40649192775876        1.68111665797931        0.16790412714097
-  C           -7.40325377397034        0.74441830406762       -0.01615535729277
-  C           -6.12850027281151        1.13830848581499       -0.44750559826571
+  energy: -39.268068254499 gnorm: 0.000132428998 xtb: 6.8.0 (4b8c987066c7e9bd0c2b727ce026fb9a581c273a)
+  C           -8.40671992902861        1.68090474288713        0.16741441786285
+  C           -7.40328791956351        0.74432914930596       -0.01640852281020
+  C           -6.12831235314375        1.13827069732271       -0.44734381288903
    ...
 
 .. note:: 
-  As of version |release|, all geometries are optimized with the semiempirical electronic structure theory method `GFN2-xTB <https://pubs.acs.org/doi/10.1021/acs.jctc.8b01176>`__ as implemented in the `xtb program <https://github.com/grimme-lab/xtb>`__ (version 6.7.0):
+  As of version |release|, all geometries are optimized with the semiempirical electronic structure theory method `GFN2-xTB <https://pubs.acs.org/doi/10.1021/acs.jctc.8b01176>`__ as implemented in the `xtb program <https://github.com/grimme-lab/xtb>`__ (version 6.8.0):
 
   ``xtb coord.xyz --opt (--chrg <int> --uhf <int>)``
 

@@ -12,7 +12,7 @@ import numpy as np
 import pytest
 from conftest import DATA
 
-from spectralib.scripts.browse_dataset import PAGE, Dataset, _formula, make_server, render_structure
+from spectralib.scripts.browse_dataset import PAGE, REFERENCES, Dataset, _formula, make_server, render_structure
 
 
 @pytest.fixture(scope="module")
@@ -37,6 +37,20 @@ def test_dataset_is_complete(dataset):
     by_id = {s["id"]: s for s in dataset.systems}
     assert [x["stem"] for x in by_id[41]["structures"]] == ["41a", "41b"]
     assert by_id[6]["charge"] == 2
+    for structure in (x for s in dataset.systems for x in s["structures"]):
+        for kind in ("inchi", "molbar"):
+            assert structure[kind] + "\n" == dataset.xyz[structure["stem"]].with_suffix(f".{kind}").read_text()
+
+
+def test_citations(dataset):
+    text = "".join((DATA.parent / "docs" / "source" / f).read_text() for f in ("lit.bib", "spectralib.bib"))
+    assert len(dataset.bibtex) == len(re.findall(r"^@", text, re.MULTILINE))
+    assert all(entry.count("{") == entry.count("}") for entry in dataset.bibtex.values())
+    assert all(s["articles"] for s in dataset.systems)
+    cited = [k for s in dataset.systems for k in s["articles"]] + [k for keys in REFERENCES.values() for k in keys]
+    assert set(cited) <= set(dataset.bibtex)
+    by_id = {s["id"]: s for s in dataset.systems}
+    assert "islaCorrectionBis4aza6helicene2019" in by_id[6]["articles"]
 
 
 def test_invalid_file_is_reported(tmp_path):

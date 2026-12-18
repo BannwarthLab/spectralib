@@ -11,8 +11,8 @@ The dataset and ``spectralib`` build on the following software and data. If you 
      - Used for
      - Reference
    * - `xtb <https://github.com/grimme-lab/xtb>`__ (GFN2-xTB)
-     - optimisation of all geometries (xtb 6.7.0)
-     - :cite:`bannwarthGFN2xTB2019,bannwarthExtendedTightbindingQuantum2021`
+     - optimisation of all geometries (xtb 6.8.0)
+     - :cite:`bannwarthGFN2xTB2019,bannwarthExtendedTightbindingQuantum2021,katbashevXtb2025,grimmelabXtb`
    * - `MolBar <https://gitlab.git.nrw/rwth-bannwarthlab/molbar>`__
      - molecular identifier (``.molbar``)
      - :cite:`molbar2024`

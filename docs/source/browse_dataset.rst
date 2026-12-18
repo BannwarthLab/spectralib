@@ -1,7 +1,7 @@
 Browse the Dataset
 ==================
 
-With ``browse_dataset``, you can view the molecular structures alongside their CPL and LUM spectra in your browser. You can either view them online under `rwth-bannwarthlab.pages.git.nrw/spectralib/browse <https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/>`__ or build a local version yourself. To do this, you have to install ``spectralib`` with the ``gui`` extra (see :doc:`usage`) and run ``browse_dataset`` in the repository folder:
+With ``browse_dataset``, you can view the molecular structures alongside their CPL and LUM spectra in your browser. You can either view them online under `rwth-bannwarthlab.pages.git.nrw/spectralib/browse <https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/>`__ or build a local version yourself. To do this, you have to install ``spectralib`` with the ``browse`` extra (see :doc:`usage`) and run ``browse_dataset`` in the repository folder:
 
 .. code-block:: bash
 

@@ -104,7 +104,7 @@ Please cite the corresponding publication (M. Pauls, N. Maser, G. Feldmann, C. B
 
 ## Acknowledgments
 
-- The structures were optimized with [xtb](https://github.com/grimme-lab/xtb) (version 6.7.0, GFN2-xTB level of theory).
+- The structures were optimized with [xtb](https://github.com/grimme-lab/xtb) (version 6.8.0, GFN2-xTB level of theory).
 - The identifiers were computed with [MolBar](https://gitlab.git.nrw/rwth-bannwarthlab/molbar) (version 1.2.0) and [Open Babel](https://openbabel.org) (version 3.2.1).
 - `spectralib` builds on NumPy, SciPy and Matplotlib. `browse_dataset` draws the molecules with [xyzrender](https://github.com/aligfellow/xyzrender).
 

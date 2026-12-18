@@ -5,7 +5,7 @@
 | `spectra/<id>/<id>_LUM.csv` | luminescence spectrum |
 | `spectra/<id>/<id>_CPL.csv` | CPL spectrum |
 | `spectra/<id>/<id>_LUM_<int>.csv` | further measurement of the same system under other conditions (e.g. temperature) |
-| `structures/<id>/<id>.xyz` | GFN2-xTB structure (xtb 6.7.0), coordinates in Å |
+| `structures/<id>/<id>.xyz` | GFN2-xTB structure (xtb 6.8.0), coordinates in Å |
 | `structures/<id>/<id>.molbar`, `<id>.inchi` | MolBar and InChI of the structure |
 | `structures/<id>/.CHRG`, `.UHF` | charge and unpaired electrons, only if not 0 |
 

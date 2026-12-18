@@ -15,6 +15,7 @@ import gzip
 import json
 import logging
 import math
+import re
 import shutil
 import sys
 import webbrowser
@@ -35,12 +36,44 @@ from spectralib.utils import canonicalize_solvent
 
 PAGE = Path(__file__).with_name("browse.html")
 
+# Further references per system, e.g. corrections, as BibTeX keys of docs/source/spectralib.bib.
+# The overview table of the documentation (docs/source/_ext/autotables.py) uses them as well.
+EXTRA_REFERENCES: dict[str, list[str]] = {
+    "5": ["islaCorrectionBis4aza6helicene2019"],
+    "6": ["islaCorrectionBis4aza6helicene2019"],
+    "7": ["islaCorrectionBis4aza6helicene2019"],
+    "8": ["fujikiCorrectionFujikiQuestions2018"],
+    "9": ["fujikiCorrectionFujikiQuestions2018"],
+    "46": ["bossonCorrigendumPhysicochemicalElectronic2019"],
+}
+
+# What to cite besides the articles, as BibTeX keys of docs/source/lit.bib.
+REFERENCES: dict[str, list[str]] = {
+    "dataset": ["paulsSpectralib2026"],
+    "structure": [
+        "bannwarthGFN2xTB2019",
+        "bannwarthExtendedTightbindingQuantum2021",
+        "katbashevXtb2025",
+        "grimmelabXtb",
+    ],
+    "tools": ["molbar2024", "hellerInChIIUPACInternational2015", "oboyleOpenBabelOpen2011", "goodfellowXyzgraph2026"],
+}
+
 
 def _formula(elements: np.ndarray) -> str:
     """Molecular formula in Hill order (C, H, then alphabetical)."""
     counts = Counter(str(e).capitalize() for e in elements)
     order = sorted(counts, key=lambda e: ("CH".find(e) if "C" in counts and e in ("C", "H") else 2, e))
     return "".join(e + (str(counts[e]) if counts[e] > 1 else "") for e in order)
+
+
+def _read_bibtex(root: Path) -> dict[str, str]:
+    """BibTeX entries by key, from the documentation next to the data folder; empty without it."""
+    files = [root.resolve().parent / "docs" / "source" / name for name in ("spectralib.bib", "lit.bib")]
+    if not all(f.is_file() for f in files):
+        return {}
+    text = "\n".join(f.read_text(encoding="utf-8") for f in files)
+    return {m[1]: m[0] for m in re.finditer(r"^@\w+\{([^,]+),.*?^\}", text, re.MULTILINE | re.DOTALL)}
 
 
 def _points(spec: Spectrum) -> list[list[float]]:
@@ -57,6 +90,12 @@ class Dataset:
         self.xyz: dict[str, Path] = {}
         self.ev: dict[str, Spectrum] = {}
         self.similarity: dict[str, float | None] = {}
+        self.bibtex = _read_bibtex(root)
+        doi_to_key = {
+            m[1].lower(): key
+            for key, entry in self.bibtex.items()
+            if (m := re.search(r"^\s*doi\s*=\s*[{\"]([^}\"]+)", entry, re.IGNORECASE | re.MULTILINE))
+        }
 
         folders = [p for p in (root / "spectra").iterdir() if p.is_dir() and p.name.isdigit()]
         for folder in sorted(folders, key=lambda p: int(p.name)):
@@ -77,11 +116,22 @@ class Dataset:
                     self.errors.append(f"{file.name}: {exc}")
                     continue
                 self.xyz[file.stem] = file
-                structures.append({"stem": file.stem, "formula": _formula(elements), "atoms": len(elements)})
+                # only the newline is removed: a MolBar ends with a space
+                fingerprints = {
+                    kind: file.with_suffix(f".{kind}").read_text().removesuffix("\n")
+                    for kind in ("inchi", "molbar")
+                    if file.with_suffix(f".{kind}").is_file()
+                }
+                structures.append(
+                    {"stem": file.stem, "formula": _formula(elements), "atoms": len(elements), **fingerprints}
+                )
 
             if spectra:
                 # CPL first: its header names the enantiomer that was measured
                 spectra.sort(key=lambda s: s["kind"])
+                dois = dict.fromkeys(s["doi"].lower() for s in spectra)
+                if self.bibtex:
+                    self.errors += [f"{folder.name}: no BibTeX entry for {d}" for d in dois if d not in doi_to_key]
                 self.systems.append(
                     {
                         "id": int(folder.name),
@@ -89,6 +139,8 @@ class Dataset:
                         "charge": charge,
                         "structures": structures,
                         "spectra": spectra,
+                        "articles": [doi_to_key[d] for d in dois if d in doi_to_key]
+                        + EXTRA_REFERENCES.get(folder.name, []),
                     }
                 )
 
@@ -124,7 +176,14 @@ class Dataset:
         return record
 
     def page_data(self) -> dict[str, Any]:
-        return {"version": __version__, "systems": self.systems, "errors": self.errors, "similarity": self.similarity}
+        return {
+            "version": __version__,
+            "systems": self.systems,
+            "errors": self.errors,
+            "similarity": self.similarity,
+            "bibtex": self.bibtex,
+            "references": REFERENCES,
+        }
 
 
 @cache
