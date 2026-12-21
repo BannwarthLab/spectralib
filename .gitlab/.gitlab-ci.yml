@@ -2,9 +2,6 @@ include:
   - component: $CI_SERVER_FQDN/rwth-bannwarthlab/tcgm-cicd/base@0
   - component: $CI_SERVER_FQDN/rwth-bannwarthlab/tcgm-cicd/toolchain-python@0
     inputs:
-      # MolBar 1.2.0 and Open Babel 3.2.1 (fingerprint extra) have no wheels for Python 3.15.
-      # Once they do, remove this input to test every version requires-python allows.
-      pythons: ["3.12", "3.13", "3.14"]
       extras: "dev,docs,fingerprint"
       strict_dependencies: true
   - component: $CI_SERVER_FQDN/rwth-bannwarthlab/tcgm-cicd/docs-sphinx@0

@@ -120,7 +120,7 @@ Example of a coordinate ``*.xyz`` file:
    ...
 
 .. note:: 
-  As of version |release|, all geometries are optimized with the semiempirical electronic structure theory method `GFN2-xTB <https://pubs.acs.org/doi/10.1021/acs.jctc.8b01176>`__ as implemented in the `xtb program <https://github.com/grimme-lab/xtb>`__ (version 6.8.0):
+  As of version |release|, all geometries are optimized with the semiempirical electronic structure theory method `GFN2-xTB <https://doi.org/10.1021/acs.jctc.8b01176>`__ as implemented in the `xtb program <https://github.com/grimme-lab/xtb>`__ (version 6.8.0):
 
   ``xtb coord.xyz --opt (--chrg <int> --uhf <int>)``
 

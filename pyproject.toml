@@ -4,12 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "spectralib"
-version = "1.1.0"
+version = "1.1.1"
 description = "Analysis Tools for Spectroscopic Data"
 readme = "README.md"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
-requires-python = ">=3.12"
+# capped to <3.15 because MolBar and Open Babel have no wheels for 3.15 yet.
+requires-python = ">=3.12,<3.15"
 
 authors = [
     {name = "Mike Pauls"},

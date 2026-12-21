@@ -7,6 +7,7 @@
 <p align="center">
   <a href="https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/pipelines"><img src="https://img.shields.io/gitlab/pipeline-status/rwth-bannwarthlab%2Fspectralib?gitlab_url=https://gitlab.git.nrw&branch=main" alt="Pipeline"></a>
   <img src="https://rwth-bannwarthlab.pages.git.nrw/spectralib/coverage.svg" alt="Coverage">
+  <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fgitlab.git.nrw%2Frwth-bannwarthlab%2Fspectralib%2F-%2Fraw%2Fmain%2Fpyproject.toml&query=%24.project.version&label=version&prefix=v" alt="Version"></a>
   <a href="https://rwth-bannwarthlab.pages.git.nrw/spectralib"><img src="https://img.shields.io/badge/docs-pages-blue" alt="Documentation"></a>
   <a href="https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse/"><img src="https://img.shields.io/badge/browse-dataset-0aa1ca" alt="Browse the dataset"></a>
   <img src="https://img.shields.io/badge/python-3.12%20%7C%203.13%20%7C%203.14-blue" alt="Python versions">

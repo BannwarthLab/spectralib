@@ -1,3 +1,8 @@
+# [1.1.1]
+
+- Small fix in static `browse/` page.
+- Limit `requires-python` to `>=3.12,<3.15` as in `environment.yml`. Fix link checks with `doi.org`.
+
 # [1.1.0]
 
 - Add `browse_dataset` to view molecules in dataset. A static copy is published next to the documentation, under `browse/`.

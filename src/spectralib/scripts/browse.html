@@ -416,7 +416,6 @@ function drawTable(all) {
   $('#notes').replaceChildren(
     ...(compare ? [el('p', {}, 'Similarity: signed cosine on the energy axis. 1 is the same band shape, 0 no overlap, −1 the mirror image.')] : []),
     ...(unit === 'ev' ? [el('p', {}, 'Energy axis: intensities are multiplied by λ² (Jacobian), except g_lum.')] : []),
-    ...(data.frames ? [el('p', {}, 'This copy of the page turns the molecules in steps of 5° about one axis. For free rotation, install spectralib and run browse_dataset (see the ', el('a', {href: 'https://rwth-bannwarthlab.pages.git.nrw/spectralib/browse_dataset.html', target: '_blank', rel: 'noreferrer'}, 'documentation'), ').')] : []),
     el('p', {}, 'Structures: GFN2-xTB. See ',
       el('a', {href: 'https://rwth-bannwarthlab.pages.git.nrw/spectralib/data.html', target: '_blank', rel: 'noreferrer'}, 'overview table in the documentation'),
       ' for further information. Data: CC BY 4.0, please cite ', el('a', {href: 'https://doi.org/10.5281/zenodo.24260546', target: '_blank', rel: 'noreferrer'}, '10.5281/zenodo.24260546'), ' and the article.'));
