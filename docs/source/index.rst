@@ -73,7 +73,7 @@ Below you find brief instructions how to clone the repository and access its con
 Contributing
 -----------------
 
-We encourage **you** to complement and extend this dataset! Just add new data in the appropriate format, `add an issue/work item <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues>`_ describing what you added, and create `a merge request via GitLab <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_. 
+We encourage **you** to complement and extend this dataset! Just add new data in the appropriate format, `add an issue/work item <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues/new>`_ describing what you added, and create `a merge request via GitLab <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_. 
 Alternatively, you can also just create an issue pointing someone else toward the reference data that may be still missing. 
 ``spectralib`` uses a CI/CD pipeline to run tests on the added files to ensure that the data maintains the correct format. 
 See :doc:`contributing` for the step-by-step guide.

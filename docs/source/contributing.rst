@@ -14,12 +14,12 @@ This chapter contains step-by-step instructions and further details on how you c
    * - spectra of a known system under other measurement conditions
      - Add ``<id>_LUM_<int>.csv`` / ``<id>_CPL_<int>.csv`` to the existing folder (see :doc:`dataset`). 
    * - Report or correct data
-     - Open an `issue <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues>`_ or a `merge request <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_ with the fix.
+     - Open an `issue <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues/new>`_ or a `merge request <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_ with the fix.
    * - a solvent that is not accepted yet
      - Add its aliases to ``SOLVENT_ALIASES`` (see :ref:`Solvents <dataset:Further Notes>`).
 
 .. tip::
-   If you are not familiar with working with git, we welcome you to contribute anyway! To do so, just open an `issue <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues>`_ stating your concern + the files and the DOI of interest, and we will try to add the data for you.
+   If you are not familiar with working with git, we welcome you to contribute anyway! To do so, just open an `issue <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues/new>`_ stating your concern + the files and the DOI of interest, and we will try to add the data for you.
 
 Adding a new system
 -------------------
