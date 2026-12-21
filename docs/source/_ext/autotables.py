@@ -49,11 +49,8 @@ def write_solvent_table(release: str) -> None:
 # Generated from the spectrum headers: one row per system folder in data/spectra, the molecule
 # name from the header (CPL file preferred), the references from the header DOIs via the ``doi``
 # field of spectralib.bib, and footnote A where no LUM spectrum exists. Only what the data cannot
-# tell is kept by hand: TRUNCATED below, and the corrections of articles in EXTRA_REFERENCES of
-# spectralib/scripts/browse_dataset.py, which exports them as citations.
-
-#: Systems whose geometry was simplified relative to the article (footnote ``B``).
-TRUNCATED: set[str] = {"19", "21", "22", "23", "25", "36", "37", "47"}
+# tell is kept by hand: TRUNCATED (footnote B) in spectralib/dataset.py, and the corrections of
+# articles in EXTRA_REFERENCES of spectralib/scripts/browse_dataset.py, which exports them as citations.
 
 
 _RST_SPECIAL = str.maketrans({c: "\\" + c for c in "\\*`|_@"})
@@ -67,6 +64,7 @@ def write_overview_table(release: str) -> None:
     """Render the systems of the dataset as an rST table for ``data.rst``."""
     from pybtex.database import parse_file
 
+    from spectralib.dataset import TRUNCATED
     from spectralib.scripts.browse_dataset import EXTRA_REFERENCES
 
     bib = parse_file(str(HERE / "spectralib.bib"))

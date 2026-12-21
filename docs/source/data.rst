@@ -19,4 +19,4 @@ The table lists all systems in the dataset together with the article the spectra
 
 
 .. note::
-    This table is automatically generated from the spectrum headers when the documentation is built (``docs/source/_ext/autotables.py``). Truncated geometries and further references should be added manually to ``TRUNCATED, EXTRA_REFERENCES`` in ``docs/source/_ext/autotables.py``.
+    This table is automatically generated from the spectrum headers when the documentation is built (``docs/source/_ext/autotables.py``). Add truncated geometries by hand to ``TRUNCATED`` in ``src/spectralib/dataset.py``. Add further references by hand to ``EXTRA_REFERENCES`` in ``src/spectralib/scripts/browse_dataset.py``.

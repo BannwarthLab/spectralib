@@ -54,7 +54,7 @@ Adding a new system
 
 :sup:`A` Ideally structures should be optimized with GFN2-xTB (xtb 6.8.0). If this is not possible, please try to provide at least some structural information even in different file formats (e.g. crystal structures in ``.cif``). 
 
-:sup:`B` If the structure was simplified relative to the article, add the system to ``TRUNCATED`` in ``docs/source/_ext/autotables.py``.
+:sup:`B` If the structure was simplified relative to the article, add the system to ``TRUNCATED`` in ``src/spectralib/dataset.py``.
 
 :sup:`C` This step needs ``pip install -e ".[fingerprint]"`` and is currently possible only on Linux/macOS, but not Windows due to the MolBar installation.  
 
