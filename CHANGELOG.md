@@ -1,3 +1,7 @@
+# [1.1.2]
+
+- Convert 47 spectrum files from CRLF or mixed line ends to LF. Add `.gitattributes` to keep LF in `data/`.
+
 # [1.1.1]
 
 - Small fix in static `browse/` page.
