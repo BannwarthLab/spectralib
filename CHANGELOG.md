@@ -2,6 +2,7 @@
 
 - Add test that number of electrons minus charge (`.CHRG`) minus `.UHF` must be even.
 - Move `TRUNCATED` to `spectralib.dataset`. Browse page marks truncated structures.
+- Fix spectrum files to LF. Add `.gitattributes` to keep LF in `data/`.
 
 # [1.1.1]
 
