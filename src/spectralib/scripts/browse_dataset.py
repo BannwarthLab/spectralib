@@ -29,6 +29,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 import numpy as np
 
 from spectralib import __version__
+from spectralib.dataset import TRUNCATED
 from spectralib.io import read_charge_uhf, read_spectrum, read_xyz
 from spectralib.metrics import cosine
 from spectralib.spectrum import Spectrum
@@ -137,6 +138,7 @@ class Dataset:
                         "id": int(folder.name),
                         "name": spectra[0]["mol"],
                         "charge": charge,
+                        "truncated": folder.name in TRUNCATED,
                         "structures": structures,
                         "spectra": spectra,
                         "articles": [doi_to_key[d] for d in dois if d in doi_to_key]

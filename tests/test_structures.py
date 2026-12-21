@@ -8,7 +8,9 @@ import numpy as np
 import pytest
 from conftest import DATA
 
-from spectralib.io import read_xyz
+from unitkit.core.converter.pse_converter import elements_to_atomic_numbers
+
+from spectralib.io import read_charge_uhf, read_xyz
 from spectralib.utils import kabsch_rmsd
 
 RMSD_DUPLICATE_THRESHOLD = 0.1  # Å — pairs below this are flagged as duplicates
@@ -47,6 +49,15 @@ def test_elements_are_valid_symbols(all_structures):
 def test_no_nan_or_inf_coordinates(all_structures):
     for path, _, coords in all_structures:
         assert np.isfinite(coords).all(), f"Non-finite coordinates in {path.name}"
+
+def test_electron_count_matches_charge_and_uhf(all_structures):
+    """Electrons minus charge (.CHRG) minus unpaired electrons (.UHF) must be even."""
+    bad = []
+    for path, elements, _ in all_structures:
+        charge, uhf = read_charge_uhf(path.parent)
+        if (sum(elements_to_atomic_numbers(elements)) - charge - uhf) % 2:
+            bad.append(f"  {path.name}: charge {charge}, UHF {uhf}")
+    assert not bad, "Odd number of paired electrons:\n" + "\n".join(bad)
 
 def test_atom_count_matches_header(all_structures):
     """read_xyz already checks this, but we confirm the fixture is consistent."""

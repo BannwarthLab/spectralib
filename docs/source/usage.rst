@@ -11,6 +11,8 @@ Installation
 
 The ``spectralib`` library is written in Python and runs on Linux, macOS and Windows. Python 3.12 or newer is required.
 
+``spectralib`` is not on PyPI. Install it with conda or from git, as shown below.
+
 Option 1: conda / Anaconda (recommended on Windows)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 

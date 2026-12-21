@@ -36,7 +36,7 @@ Further notes:
    * - Extendability
      - The data format is checked in the CI/CD pipeline (see :doc:`testing`) to identify formal errors automatically. This simplifies the contributing process and maintenance.
    * - Versioning
-     - The git history tracks all changes made in the repository, and every release (current version: |release|) is tagged in git. Every release of the dataset is archived on Zenodo (DOI: |dataset_doi|). If you use data from this repository, cite the version you used (see :doc:`citation`).
+     - The git history tracks all changes made in the repository, and relevant releases (current version: |release|) are tagged in git. Data and code share one version number. Zenodo gets a new version only when ``data/`` changes (DOI: |dataset_doi|). If you use data from this repository, cite the version you used (see :doc:`citation`).
    * - Licensing
      - The data is licensed under CC BY 4.0, the code under BSD-3-Clause (see :ref:`license`).
 
@@ -73,7 +73,7 @@ Below you find brief instructions how to clone the repository and access its con
 Contributing
 -----------------
 
-We encourage **you** to complement and extend this dataset! Just add new data in the appropriate format, `add an issue/work item <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues>`_ describing what you added, and create `a merge request via GitLab <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_. 
+We encourage **you** to complement and extend this dataset! Just add new data in the appropriate format, `add an issue/work item <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues/new>`_ describing what you added, and create `a merge request via GitLab <https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/merge_requests>`_. 
 Alternatively, you can also just create an issue pointing someone else toward the reference data that may be still missing. 
 ``spectralib`` uses a CI/CD pipeline to run tests on the added files to ensure that the data maintains the correct format. 
 See :doc:`contributing` for the step-by-step guide.

@@ -1,3 +1,8 @@
+# [1.1.2]
+
+- Add test that number of electrons minus charge (`.CHRG`) minus `.UHF` must be even.
+- Move `TRUNCATED` to `spectralib.dataset`. Browse page marks truncated structures.
+
 # [1.1.1]
 
 - Small fix in static `browse/` page.

@@ -286,7 +286,7 @@ function molecule(s) {
     if (next !== stem) views = undefined;
     stem = next;
     const x = s.structures.find(x => x.stem === stem);
-    caption.replaceChildren(...formula(x.formula), ` · ${x.atoms} atoms${s.charge ? ` · charge ${s.charge > 0 ? '+' : ''}${s.charge}` : ''}`);
+    caption.replaceChildren(...formula(x.formula), ` · ${x.atoms} atoms${s.charge ? ` · charge ${s.charge > 0 ? '+' : ''}${s.charge}` : ''}${s.truncated ? ' · truncated: simplified relative to the article' : ''}`);
     tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === stem));
     fingerprints.replaceChildren(...[['InChI', x.inchi], ['MolBar', x.molbar]].filter(f => f[1]).map(f => fingerprint(...f)));
     reset();
