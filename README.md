@@ -84,7 +84,7 @@ Please see the [documentation](https://rwth-bannwarthlab.pages.git.nrw/spectrali
 
 ## Contributing
 
-New data from **you** to this repository is welcome! Just add your files to `data/`, check them with `summarize_spectra data/spectra/<id>` and open a merge request, or simply open an [issue](https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues) with the files attached. See the [contribution guide](https://rwth-bannwarthlab.pages.git.nrw/spectralib/contributing.html) for more details.
+New data from **you** to this repository is welcome! Just add your files to `data/`, check them with `summarize_spectra data/spectra/<id>` and open a merge request, or simply open an [issue](https://gitlab.git.nrw/rwth-bannwarthlab/spectralib/-/issues/new) with the files attached. See the [contribution guide](https://rwth-bannwarthlab.pages.git.nrw/spectralib/contributing.html) for more details.
 
 ---
 

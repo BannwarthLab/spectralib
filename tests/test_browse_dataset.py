@@ -12,6 +12,7 @@ import numpy as np
 import pytest
 from conftest import DATA
 
+from spectralib.dataset import TRUNCATED
 from spectralib.scripts.browse_dataset import PAGE, REFERENCES, Dataset, _formula, make_server, render_structure
 
 
@@ -37,6 +38,7 @@ def test_dataset_is_complete(dataset):
     by_id = {s["id"]: s for s in dataset.systems}
     assert [x["stem"] for x in by_id[41]["structures"]] == ["41a", "41b"]
     assert by_id[6]["charge"] == 2
+    assert {str(i) for i, s in by_id.items() if s["truncated"]} == TRUNCATED
     for structure in (x for s in dataset.systems for x in s["structures"]):
         for kind in ("inchi", "molbar"):
             assert structure[kind] + "\n" == dataset.xyz[structure["stem"]].with_suffix(f".{kind}").read_text()
