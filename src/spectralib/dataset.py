@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from spectralib.io import read_spectrum
+from spectralib.utils import canonicalize_solvent
 
 # ---------------------------------------------------------------------
 # Dataset loading
@@ -74,11 +75,12 @@ def load_dataset_metadata(
                     "id": _id(file),
                     "file": file.name,
                     "path": str(file),
-                    "mol": _clean(m["molname"]),
-                    "doi": _clean(m["DOI"]),
+                    # keep the case: it carries stereodescriptors such as (P)
+                    "mol": m["molname"],
+                    "doi": m["DOI"],
                     "T": _clean(m["T"]),
                     "c": _clean(m["c"]),
-                    "solv": _clean(m["solv"]),
+                    "solv": canonicalize_solvent(m["solv"]),
                     "irrad": _clean(m["irrad"]),
                     "quant": _clean(m["quant"]),
                     "unit": _clean(m["unit"]),
@@ -254,23 +256,15 @@ def filter_records(
     return out
 
 
-def get_solvents_by_molecule(records: list[dict[str, Any]]) -> dict[int, str]:
+def get_solvents_by_molecule(records: list[dict[str, Any]]) -> dict[int, list[str]]:
     """
-    Return one solvent per molecule ID.
+    Return the solvents of each molecule ID, sorted and without repeats.
     """
 
-    solvents = {}
+    solvents: dict[int, set[str]] = {}
 
     for r in records:
-        if "solv" not in r:
-            continue
+        if r.get("solv", "-") not in {"-", ""}:
+            solvents.setdefault(r["id"], set()).add(r["solv"])
 
-        mol_id = r["id"]
-        solv = r["solv"]
-
-        if solv in {"-", ""}:
-            continue
-
-        solvents[mol_id] = solv
-
-    return solvents
+    return {mol_id: sorted(s) for mol_id, s in solvents.items()}

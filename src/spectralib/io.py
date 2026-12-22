@@ -32,6 +32,8 @@ def read_spectrum(path: str | Path) -> Spectrum:
         ValueError: If the header does not have exactly 8 fields.
         ValueError: If any header field fails validation (see _validate_header).
         ValueError: If the data block does not have exactly two columns.
+        ValueError: If a data value is not finite (nan or inf).
+        ValueError: If a wavelength is <= 0.
         ValueError: If the x-axis is not strictly increasing.
     """
 
@@ -54,10 +56,17 @@ def read_spectrum(path: str | Path) -> Spectrum:
     if data.ndim != 2 or data.shape[1] != 2:
         raise ValueError(f"Spectrum must have exactly two columns in {path}")
 
+    if not np.isfinite(data).all():
+        raise ValueError(f"Spectrum values must be finite (no nan or inf) in {path}")
+
     x, y = data.T
+    if (x <= 0).any():
+        raise ValueError(f"Wavelengths must be positive in {path}")
+
     chk = np.diff(x) > 0
     if not np.all(chk):
-        failed_lines = np.where(~chk)[0] + 2
+        # chk[i] compares row i+1 with row i; data row i is on line i + 2 (line 1 is the header)
+        failed_lines = np.where(~chk)[0] + 3
         raise ValueError(f"x-axis must be strictly increasing in {path}; wrong line(s): {failed_lines.tolist()}")
 
     return Spectrum(x=x, y=y, metadata=hdict)
@@ -85,11 +94,12 @@ def _validate_header(header_data: dict[str, str]) -> None:
 
     Raises:
         ValueError: If DOI is missing, 0, or does not match DOI_REGEX.
-        ValueError: If T is provided, but <0.
-        ValueError: If c is provided but <0.
+        ValueError: If T is provided but not positive and finite.
+        ValueError: If c is provided but not positive and finite.
         ValueError: If solv is provided but not in VALID_SOLVENTS.
-        ValueError: If irrad is provided but <100.
+        ValueError: If irrad is provided but not finite, or < 100.
         ValueError: If quant or unit are inconsistent with file type (CPL or LUM).
+        ValueError: If the file name contains neither CPL nor LUM.
     """
 
     filename = header_data["file"]
@@ -107,14 +117,14 @@ def _validate_header(header_data: dict[str, str]) -> None:
     # Temperature (optional), but must be positive if given
     if header_data["T"] != "0":
         T = float(header_data["T"])
-        if T <= 0:
-            raise ValueError(f"Temperature must be positive in {filename}")
+        if not 0 < T < np.inf:  # also False for nan
+            raise ValueError(f"Temperature must be positive and finite in {filename}")
 
     # Concentration (optional), but must be positive if given
     if header_data["c"] != "0":
         c = float(header_data["c"])
-        if c <= 0:
-            raise ValueError(f"Concentration must be positive in {filename}")
+        if not 0 < c < np.inf:
+            raise ValueError(f"Concentration must be positive and finite in {filename}")
 
     # Solvent has to be in known solvent
     if header_data["solv"].lower() not in VALID_SOLVENTS:
@@ -123,8 +133,8 @@ def _validate_header(header_data: dict[str, str]) -> None:
     # Irradiation wavelength (optional), but if != 0, should be >= 100
     if header_data["irrad"] != "0":
         irrad = float(header_data["irrad"])
-        if irrad < 100:
-            raise ValueError(f"Irradiation wavelength must be >= 100 in {filename}")
+        if not 100 <= irrad < np.inf:
+            raise ValueError(f"Irradiation wavelength must be finite and >= 100 in {filename}")
 
     # Measured Quantity and unit, must match declared file type
     if "CPL" in fstem:
@@ -138,6 +148,9 @@ def _validate_header(header_data: dict[str, str]) -> None:
             raise ValueError(f"Invalid LUM quantity '{header_data['quant']}' in {filename}")
         if header_data["unit"].lower() not in VALID_UNIT_LUM:
             raise ValueError(f"Invalid LUM unit '{header_data['unit']}' in {filename}")
+
+    else:
+        raise ValueError(f"File name must contain CPL or LUM to check the quantity: {filename}")
 
 
 def read_xyz(file: str) -> tuple[np.ndarray, np.ndarray]:
