@@ -10,6 +10,9 @@ from typing import Any
 from spectralib.io import read_spectrum
 from spectralib.utils import canonicalize_solvent
 
+#: Systems (folder names) whose structure is simplified relative to the article.
+TRUNCATED: frozenset[str] = frozenset({"19", "21", "22", "23", "25", "36", "37", "47"})
+
 # ---------------------------------------------------------------------
 # Dataset loading
 # ---------------------------------------------------------------------
