@@ -7,7 +7,6 @@ import re
 import numpy as np
 import pytest
 from conftest import DATA
-
 from unitkit.core.converter.pse_converter import elements_to_atomic_numbers
 
 from spectralib.io import read_charge_uhf, read_xyz

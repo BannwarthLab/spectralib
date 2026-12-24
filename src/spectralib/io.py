@@ -51,25 +51,41 @@ def read_spectrum(path: str | Path) -> Spectrum:
     # Check validity of entries
     _validate_header(hdict)
 
-    data = np.loadtxt(path, delimiter=",", skiprows=1)
+    x, y = _read_data(path, skiprows=1, name=str(path))
+    return Spectrum(x=x, y=y, metadata=hdict)
+
+
+def _read_data(source: str | Path | list[str], skiprows: int, name: str) -> tuple[np.ndarray, np.ndarray]:
+    """Wavelengths and intensities from two comma-separated columns, with the data checks of read_spectrum.
+
+    Args:
+        source: Path of the file, or its lines.
+        skiprows: Number of header lines before the data.
+        name: Name of the source in error messages.
+
+    Raises:
+        ValueError: If a value is not a number or not finite, if there are not exactly two columns,
+            or if the wavelengths are not positive and strictly increasing.
+    """
+    data = np.loadtxt(source, delimiter=",", skiprows=skiprows)
 
     if data.ndim != 2 or data.shape[1] != 2:
-        raise ValueError(f"Spectrum must have exactly two columns in {path}")
+        raise ValueError(f"Spectrum must have exactly two columns in {name}")
 
     if not np.isfinite(data).all():
-        raise ValueError(f"Spectrum values must be finite (no nan or inf) in {path}")
+        raise ValueError(f"Spectrum values must be finite (no nan or inf) in {name}")
 
     x, y = data.T
     if (x <= 0).any():
-        raise ValueError(f"Wavelengths must be positive in {path}")
+        raise ValueError(f"Wavelengths must be positive in {name}")
 
     chk = np.diff(x) > 0
     if not np.all(chk):
-        # chk[i] compares row i+1 with row i; data row i is on line i + 2 (line 1 is the header)
-        failed_lines = np.where(~chk)[0] + 3
-        raise ValueError(f"x-axis must be strictly increasing in {path}; wrong line(s): {failed_lines.tolist()}")
+        # chk[i] compares row i+1 with row i; data row i is on line skiprows + i + 1
+        failed_lines = np.where(~chk)[0] + skiprows + 2
+        raise ValueError(f"x-axis must be strictly increasing in {name}; wrong line(s): {failed_lines.tolist()}")
 
-    return Spectrum(x=x, y=y, metadata=hdict)
+    return x, y
 
 
 def _validate_header(header_data: dict[str, str]) -> None:

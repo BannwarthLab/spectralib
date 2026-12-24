@@ -5,6 +5,9 @@ The command starts a local server and opens the page. Every view of a molecule i
     browse_dataset                     # in the repository folder
     browse_dataset path/to/data
     browse_dataset --export site/      # static copy for a web server, molecules in 5 degree steps
+
+In the local page, users can also upload a spectrum of their own, calculated or experimental, and compare it with
+a spectrum of the dataset (POST /compare).
 """
 
 from __future__ import annotations
@@ -30,12 +33,15 @@ import numpy as np
 
 from spectralib import __version__
 from spectralib.dataset import TRUNCATED
-from spectralib.io import read_charge_uhf, read_spectrum, read_xyz
-from spectralib.metrics import cosine
+from spectralib.io import _read_data, read_charge_uhf, read_spectrum, read_xyz
+from spectralib.metrics import benchmark, cosine
 from spectralib.spectrum import Spectrum
 from spectralib.utils import canonicalize_solvent
 
 PAGE = Path(__file__).with_name("browse.html")
+
+# shortcut: a fixed limit for an uploaded spectrum (a few thousand lines need about 100 kB); raise it if needed
+MAX_UPLOAD = 2_000_000  # bytes
 
 # Further references per system, e.g. corrections, as BibTeX keys of docs/source/spectralib.bib.
 # The overview table of the documentation (docs/source/_ext/autotables.py) uses them as well.
@@ -185,6 +191,7 @@ class Dataset:
             "similarity": self.similarity,
             "bibtex": self.bibtex,
             "references": REFERENCES,
+            "max_upload": MAX_UPLOAD,
         }
 
 
@@ -220,6 +227,39 @@ def render_structure(xyz: Path, rotation: np.ndarray, hydrogens: bool = False) -
     return str(xyzrender.render(view, config=copy.copy(config), orient=False))
 
 
+def compare(dataset: Dataset, ref: str, text: str) -> dict[str, Any]:
+    """Compare an uploaded spectrum (calculated or experimental) with the spectrum ``ref`` of the dataset.
+
+    Args:
+        dataset: The dataset of the page.
+        ref: File name of the dataset spectrum, e.g. ``12_CPL.csv``. A CPL spectrum is compared signed.
+        text: CSV with wavelength in nm and intensity. The header line is optional.
+
+    Returns:
+        ``metrics`` (the result of ``benchmark``, nan as None) and the uploaded spectrum as ``nm`` and ``ev`` points.
+
+    Raises:
+        KeyError: If ``ref`` is not a spectrum of the dataset.
+        ValueError: If the CSV fails the data checks of ``read_spectrum``.
+    """
+    exp = dataset.ev[ref]
+    lines = text.splitlines()
+    try:
+        float(lines[0].split(",")[0])
+        header = 0
+    except (IndexError, ValueError):
+        header = 1
+    spec = Spectrum(*_read_data(lines, skiprows=header, name="the uploaded spectrum"))
+    # converted to the energy axis like the dataset spectrum: with the Jacobian, except g_lum
+    ev = spec.convert_x("ev", jacobian=exp.metadata["quant"].lower() != "glum")
+    metrics = benchmark(exp, ev, signed="_CPL" in ref)
+    return {
+        "metrics": {k: None if isinstance(v, float) and math.isnan(v) else v for k, v in metrics.items()},
+        "nm": _points(spec),
+        "ev": _points(ev),
+    }
+
+
 def make_server(dataset: Dataset, port: int) -> ThreadingHTTPServer:
     """Server for the page on localhost only."""
     page_data = json.dumps(dataset.page_data()).encode()
@@ -252,7 +292,38 @@ def make_server(dataset: Dataset, port: int) -> ThreadingHTTPServer:
             except ValueError:
                 self.send_error(400)
                 return
-            self.send_response(200)
+            self._send(200, content_type, body)
+
+        def do_POST(self) -> None:
+            """Compare an uploaded spectrum; nothing is written to disk."""
+            url = urlsplit(self.path)
+            if url.path != "/compare":
+                self.send_error(404)
+                return
+            try:
+                length = int(self.headers["Content-Length"])
+            except (TypeError, ValueError):
+                self.send_error(411)
+                return
+            if not 0 <= length <= MAX_UPLOAD:
+                self._error(413, f"The file is larger than {MAX_UPLOAD // 1_000_000} MB.")
+                return
+            text = self.rfile.read(length)
+            try:
+                result = compare(dataset, parse_qs(url.query).get("ref", [""])[0], text.decode("utf-8"))
+            except KeyError:
+                self._error(404, "Unknown dataset spectrum.")
+                return
+            except ValueError as exc:  # includes UnicodeDecodeError
+                self._error(400, str(exc))
+                return
+            self._send(200, "application/json", json.dumps(result).encode())
+
+        def _error(self, status: int, message: str) -> None:
+            self._send(status, "application/json", json.dumps({"error": message}).encode())
+
+        def _send(self, status: int, content_type: str, body: bytes) -> None:
+            self.send_response(status)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", "no-store")

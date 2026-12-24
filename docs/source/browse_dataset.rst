@@ -10,5 +10,7 @@ With ``browse_dataset``, you can view the molecular structures alongside their C
 
 To use another port or data folder, see ``browse_dataset --help``. ``browse_dataset --export <folder>`` writes the online version as static files. The GitLab pipeline publishes it with the documentation. In both versions, the molecules are drawn with `xyzrender <https://github.com/aligfellow/xyzrender>`__ (see :doc:`acknowledgments`).
 
+In the local version, you can also upload a spectrum of your own and compare it with the spectrum of the selected system in the dataset.
+
 .. note::
-  The online option is a static page that has some restrictions on the structure illustration. With the local build you can rotate the molecules freely and enable/disable display of hydrogen atoms. 
+  The online option is a static page that has some restrictions on the structure illustration. With the local build you can rotate the molecules freely, enable/disable display of hydrogen atoms, and compare a spectrum of your own with the dataset. 

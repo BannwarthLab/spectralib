@@ -13,7 +13,7 @@ import pytest
 from conftest import DATA
 
 from spectralib.dataset import TRUNCATED
-from spectralib.scripts.browse_dataset import PAGE, REFERENCES, Dataset, _formula, make_server, render_structure
+from spectralib.scripts.browse_dataset import PAGE, REFERENCES, Dataset, _formula, compare, make_server, render_structure
 
 
 @pytest.fixture(scope="module")
@@ -83,6 +83,16 @@ def test_export(tmp_path):
     assert len(views) == 4
     assert views[0] == (tmp_path / "structure" / "12.svg").read_text()
     assert views[0] != views[1]
+
+
+def test_compare(dataset):
+    """An uploaded spectrum, with or without its header line, compared with itself; a bad file is rejected."""
+    text = dataset.csv["12_CPL.csv"].read_text()
+    for body in (text, text.split("\n", 1)[1]):
+        # the optimiser of benchmark stops about 1e-4 eV from the exact shift 0
+        assert compare(dataset, "12_CPL.csv", body)["metrics"]["cosine"] == pytest.approx(1, abs=1e-3)
+    with pytest.raises(ValueError, match="finite"):
+        compare(dataset, "12_CPL.csv", "400,1\n401,nan\n")
 
 
 def test_formula():
