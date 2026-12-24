@@ -1,3 +1,10 @@
+# [1.2.0]
+
+- `load_dataset_metadata` keeps casing of `mol`, `doi`, and does not return only lower case.
+- `load_dataset_metadata` returns canonical solvent names (e.g. `toluene` for `tol`) to fix `count_solvents`, `get_solvents` and `filter_records` per solvent.
+- `get_solvents_by_molecule` returns a sorted list of solvents for each system.
+- `read_spectrum` rejects `nan` and `inf` in header and data, wavelengths <= 0, and file names without `LUM` or `CPL`.
+
 # [1.1.2]
 
 - Add test that number of electrons minus charge (`.CHRG`) minus `.UHF` must be even.

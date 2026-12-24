@@ -33,7 +33,7 @@ The dataset tests will check all files stored in ``data/``.
    * - Test file
      - Scope of tests
    * - ``test_io.py``
-     - Every spectrum file is parsable: exactly 8 header fields, DOI present and well-formatted, ``T``, ``c`` positive or ``0``, ``irrad`` :math:`\geq` 100 nm or ``0``, ``solv`` is a known solvent, ``quant``/``unit`` allowed for the file type (LUM or CPL), exactly two columns for spectrum data with strictly increasing wavelength.
+     - Every spectrum file is parsable: exactly 8 header fields, DOI present and well-formatted, ``T``, ``c`` positive and finite or ``0``, ``irrad`` finite and :math:`\geq` 100 nm or ``0``, ``solv`` is a known solvent, file name contains LUM or CPL, ``quant``/``unit`` allowed for that file type, exactly two columns for spectrum data, all values finite, wavelengths positive and strictly increasing.
    * - ``test_solvents.py``
      - Every solvent used resolves to a dielectric constant and refractive index of the Minnesota Solvent Descriptor
        Database (data provided in ``tcgm-unitkit``).
