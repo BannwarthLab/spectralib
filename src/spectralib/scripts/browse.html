@@ -1,472 +1,1236 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>spectralib</title>
-<link rel="icon" type="image/png" href="favicon.png">
-<style>
-:root {
-  color-scheme: light dark;
-  /* spectralib colours, as in docs/source/_static/custom.css */
-  --navy: #00185b; --cyan: #0a86a8; --accent: #0e5f9b;
-  --page: #f3f5f8; --surface: #ffffff; --text: #191919; --muted: #5b6270; --line: #d6dde7; --grid: #e9edf2;
-  --s0: #257de0; --s1: #f47230; --s2: #00b894; --s3: #f2a600;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --navy: #b9cdf5; --cyan: #4cc3e2; --accent: #7db8ea;
-    --page: #101114; --surface: #191919; --text: #efefef; --muted: #a3a8b2; --line: #363a42; --grid: #282b31;
-    --s0: #338ced; --s1: #e76624; --s2: #00a888; --s3: #d28e05;
-  }
-}
-* { box-sizing: border-box; }
-body { margin: 0; height: 100vh; display: grid; grid-template-columns: 330px minmax(0, 1fr);
-  background: var(--page); color: var(--text); font: 14px/1.45 system-ui, sans-serif; }
-a { color: var(--accent); }
-button, input, select { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line);
-  border-radius: 6px; padding: 5px 9px; }
-button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-h1 { margin: 0; font-size: 24px; color: var(--navy); }
-h1 span { color: var(--cyan); }
-h2 { margin: 0; font-size: 15px; }
-sub { line-height: 0; }
-.muted { color: var(--muted); }
-
-aside { display: flex; flex-direction: column; min-height: 0; background: var(--surface); border-right: 1px solid var(--line); }
-.search { padding: 16px; display: grid; gap: 8px; border-bottom: 1px solid var(--line); }
-.search p { margin: 0; }
-#list { list-style: none; margin: 0; padding: 6px; overflow-y: auto; flex: 1; }
-#list li { display: flex; align-items: center; gap: 6px; border-radius: 8px; padding-right: 8px; border-left: 4px solid transparent; }
-#list li:hover { background: var(--page); }
-#list li[hidden] { display: none; }
-#list .open { flex: 1; min-width: 0; display: flex; gap: 10px; align-items: center; text-align: left; border: 0; background: none; padding: 5px; }
-#list img { width: 54px; height: 54px; flex: none; background: #fff; border-radius: 6px; }
-#list .open > span { min-width: 0; }
-#list .open > span > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#list .add { font-size: 12px; padding: 3px 7px; }
-#list .add:disabled { opacity: .4; cursor: default; }
-
-main { overflow-y: auto; padding: 16px 20px; }
-.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; margin-bottom: 14px; }
-.bar .space { flex: 1; }
-.chip { display: inline-flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px 6px 4px 12px; }
-.chip button { border: 0; padding: 0 6px; background: none; }
-.key { display: inline-block; width: 20px; height: 0; border-top: 3px solid; vertical-align: middle; flex: none; }
-.key.dashed { border-top-style: dashed; }
-.units { display: inline-flex; }
-.units button { border-radius: 0; }
-.units button:first-child { border-radius: 6px 0 0 6px; }
-.units button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
-button[aria-pressed=true] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
-.view { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 14px; }
-#molecules { display: grid; gap: 14px; align-content: stretch; }
-#molecules.many { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#charts { display: grid; gap: 14px; align-content: start; }
-.molecule { display: flex; flex-direction: column; }
-.molecule header { display: flex; align-items: baseline; gap: 4px 10px; flex-wrap: wrap; }
-.molecule footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
-.molecule footer button, .menu summary { padding: 4px 8px; }
-.molecule footer > span { flex: 1 1 150px; }
-.menu summary { cursor: pointer; border: 1px solid var(--line); border-radius: 6px; color: var(--text); white-space: nowrap; }
-.menu > div { position: absolute; z-index: 1; right: 0; bottom: calc(100% + 4px); width: min(230px, 100%); padding: 4px; background: var(--surface);
-  border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 4px 14px #0003; }
-.menu > div button { display: block; width: 100%; border: 0; text-align: left; }
-.menu > div button:hover { background: var(--page); }
-.menu > div span { display: block; }
-.menu > div p { margin: 4px 8px; }
-.fingerprint { display: flex; align-items: start; gap: 8px; border-top: 1px solid var(--grid); margin-top: 8px; padding-top: 8px; font-size: 12px; }
-.fingerprint details { flex: 1; min-width: 0; }
-.fingerprint summary { cursor: pointer; padding: 3px 0; }
-.fingerprint code { display: block; overflow-wrap: anywhere; max-height: 130px; overflow-y: auto; }
-.fingerprint button { padding: 2px 7px; }
-/* white in dark mode as well: xyzrender draws black bonds */
-.canvas { flex: 1; min-height: 210px; height: 0; margin: 10px 0 8px; background: #fff; border-radius: 8px; overflow: hidden; position: relative;
-  cursor: grab; touch-action: none; user-select: none; color: #191919; }
-.one .canvas { min-height: 380px; }
-.canvas:active { cursor: grabbing; }
-.canvas img { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); max-width: none; pointer-events: none; }
-svg { display: block; width: 100%; touch-action: pan-y; }
-svg text { fill: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
-.table { overflow-x: auto; margin-top: 14px; }
-table { border-collapse: collapse; width: 100%; }
-th, td { text-align: left; padding: 6px 10px; border-bottom: 1px solid var(--grid); white-space: nowrap; }
-th { color: var(--muted); font-weight: 600; }
-#tip { position: fixed; z-index: 2; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; box-shadow: 0 4px 14px #0003; font-size: 13px; }
-#tip div { display: flex; align-items: center; gap: 8px; }
-.notes { margin: 14px 0 0; font-size: 12.5px; }
-.alert { border-left: 4px solid #dc3c3d; margin-bottom: 14px; }
-@media (max-width: 1000px) {
-  body { grid-template-columns: minmax(0, 1fr); height: auto; }
-  aside { max-height: 45vh; }
-  .view { grid-template-columns: minmax(0, 1fr); }
-  .canvas { min-height: 300px; }
-}
-</style>
-</head>
-<body>
-<aside>
-  <div class="search">
-    <h1>spectra<span>lib</span></h1>
-    <p class="muted" id="summary">Loading the dataset …</p>
-    <input id="query" type="search" placeholder="Name, formula, number, DOI" aria-label="Search systems">
-    <select id="solvent" aria-label="Solvent"><option value="">All solvents</option></select>
-    <p class="muted" id="found" role="status"></p>
-  </div>
-  <ul id="list"></ul>
-</aside>
-<main>
-  <div id="errors"></div>
-  <div class="bar">
-    <span id="chips" class="bar" style="margin:0"></span>
-    <span class="space"></span>
-    <label><input type="checkbox" id="hydrogens"> Show C–H hydrogens</label>
-    <span class="units" role="group" aria-label="Unit of the x axis">
-      <button data-unit="nm">Wavelength (nm)</button><button data-unit="ev">Energy (eV)</button>
-    </span>
-  </div>
-  <div class="view"><div id="molecules"></div><div id="charts"></div></div>
-  <div class="card table"><table><thead></thead><tbody></tbody></table></div>
-  <div class="notes muted" id="notes"></div>
-  <footer class="notes muted">© 2026 the spectralib authors: Mike Pauls, Nicole Maser, Gereon Feldmann, Christoph Bannwarth. Code: BSD-3-Clause.</footer>
-</main>
-<div id="tip" hidden></div>
-
-<script>
-'use strict';
-const MAX = 4;  // systems in one comparison, one validated colour each
-const QUANTITY = {di: 'ΔI', cpl: 'CPL', cpf: 'CPF', glum: 'g_lum', i: 'Intensity', dc: 'DC'};
-const $ = s => document.querySelector(s);
-const systems = new Map();
-const slots = new Map();  // system id -> colour, kept while the system is shown
-let shown = [], unit = 'nm', charts = [], data;
-
-/** Element with properties and children; strings become text, so names from files are never HTML. */
-function el(tag, props = {}, ...children) {
-  const node = tag.startsWith('svg:') ? document.createElementNS('http://www.w3.org/2000/svg', tag.slice(4)) : document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) k.startsWith('on') ? node.addEventListener(k.slice(2), v) : node.setAttribute(k, v);
-  node.append(...children);
-  return node;
-}
-const formula = text => text.split(/(\d+)/).map(p => /\d/.test(p) ? el('sub', {}, p) : p);
-const colour = id => `var(--s${slots.get(id)})`;
-const key = (id, dashed) => el('span', {class: dashed ? 'key dashed' : 'key', style: `color:${colour(id)}`});
-const quantity = s => `${QUANTITY[s.quant] ?? s.quant}${s.quant === 'glum' ? '' : ` (${s.unit === '0' ? 'arb. u.' : s.unit})`}`;
-const number = v => String(+v.toPrecision(4));
-
-// ---- selection: the address (#9,12) is the state, so reload, back and bookmarks work ----
-const select = ids => { location.hash = ids.join(','); };
-function readAddress() {
-  const ids = [...new Set(location.hash.slice(1).split(',').map(Number))].filter(id => systems.has(id)).slice(0, MAX);
-  shown = ids.length ? ids : [systems.keys().next().value];
-  for (const id of slots.keys()) if (!shown.includes(id)) slots.delete(id);
-  for (const id of shown) if (!slots.has(id)) slots.set(id, [0, 1, 2, 3].find(s => ![...slots.values()].includes(s)));
-  draw();
-}
-
-// ---- list of systems ----
-function buildList() {
-  for (const s of systems.values()) {
-    const solvents = [...new Set(s.spectra.map(x => x.solvent))];
-    const kinds = [...new Set(s.spectra.map(x => x.kind))];
-    const item = el('li', {},
-      el('button', {class: 'open', title: s.name, onclick: () => select([s.id])},
-        ...(s.structures.length ? [el('img', {src: `structure/${s.structures[0].stem}.svg`, loading: 'lazy', alt: ''})] : []),
-        el('span', {}, el('strong', {}, `${s.id}  ${s.name}`),
-          el('span', {}, ...s.structures.flatMap((x, i) => [...(i ? [' + '] : []), ...formula(x.formula)])),
-          el('span', {class: 'muted'}, `${kinds.join(' + ')} · ${solvents.join(', ')}`))),
-      el('button', {class: 'add', onclick: () => select(shown.includes(s.id) ? shown.filter(i => i !== s.id) : [...shown, s.id])}));
-    s.item = item;
-    s.solvents = solvents;
-    s.text = [s.id, ...s.spectra.flatMap(x => [x.mol, x.doi]), ...s.structures.map(x => x.formula), ...solvents].join(' ').toLowerCase();
-    $('#list').append(item);
-  }
-  const count = new Map();
-  for (const s of systems.values()) for (const x of s.solvents) count.set(x, (count.get(x) ?? 0) + 1);
-  for (const x of [...count.keys()].sort()) $('#solvent').append(el('option', {value: x}, `${x} (${count.get(x)})`));
-}
-function filterList() {
-  const words = $('#query').value.toLowerCase().split(/\s+/), solvent = $('#solvent').value;
-  let n = 0;
-  for (const s of systems.values()) {
-    const hit = words.every(w => s.text.includes(w)) && (!solvent || s.solvents.includes(solvent));
-    s.item.hidden = !hit;
-    n += hit;
-  }
-  $('#found').textContent = n === systems.size ? '' : `${n} of ${systems.size} systems match`;
-}
-function markList() {
-  for (const s of systems.values()) {
-    const on = shown.includes(s.id), add = s.item.querySelector('.add');
-    s.item.style.borderLeftColor = on ? colour(s.id) : '';
-    add.textContent = on && shown.length > 1 ? 'Remove' : on ? 'Shown' : 'Compare';
-    add.disabled = on ? shown.length === 1 : shown.length === MAX;
-    add.title = add.disabled && !on ? `At most ${MAX} systems` : '';
-    add.setAttribute('aria-label', `${add.textContent} system ${s.id}`);
-  }
-}
-
-/** The name of the identifier; a click shows its text. */
-function fingerprint(name, text) {
-  const copy = el('button', {title: `Copy ${name}`, 'aria-live': 'polite', onclick: async () => {
-    try { await navigator.clipboard.writeText(text); copy.textContent = 'Copied'; } catch { copy.textContent = 'Not copied'; }
-    setTimeout(() => { copy.textContent = 'Copy'; }, 1500);
-  }}, 'Copy');
-  return el('div', {class: 'fingerprint'}, el('details', {}, el('summary', {}, name), el('code', {}, text)), copy);
-}
-/** Menu that saves the references of a system as a BibTeX file; each choice contains the one before. */
-function citations(s) {
-  const {dataset, structure, tools} = data.references, spectra = [...s.articles, ...dataset];
-  const save = keys => {
-    const url = URL.createObjectURL(new Blob([keys.map(k => data.bibtex[k] + '\n').join('\n')], {type: 'application/x-bibtex'}));
-    el('a', {href: url, download: `spectralib_${s.id}.bib`}).click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    menu.open = false;
-  };
-  const choice = (name, text, keys) => el('button', {onclick: () => save(keys)}, el('strong', {}, `${name} (${keys.length})`), el('span', {class: 'muted'}, text));
-  const menu = el('details', {class: 'menu'}, el('summary', {}, 'Citations'), el('div', {},
-    el('p', {class: 'muted'}, 'Save as a BibTeX file:'),
-    choice('Spectra', 'Articles and spectralib', spectra),
-    choice('Spectra and structure', 'Also GFN2-xTB and xtb', [...spectra, ...structure]),
-    choice('All', 'Also MolBar, InChI, Open Babel and xyzrender', [...spectra, ...structure, ...tools])));
-  return menu;
-}
-
-// ---- molecules: xyzrender draws every orientation on the server ----
-function molecule(s) {
-  let stem = s.structures[0]?.stem, rotation, zoom, busy = false, again = false, angle = 0, views;
-  const canvas = el('div', {class: 'canvas', tabindex: 0, role: 'img',
-    'aria-label': `Structure of system ${s.id}. Arrow keys rotate, plus and minus zoom.`});
-  const caption = el('span', {class: 'muted'});
-
-  async function redraw() {
-    if (data.frames) return showView();
-    if (busy) { again = true; return; }  // one request at a time; the latest orientation follows
-    busy = true;
-    const img = new Image();
-    img.alt = '';
-    const loaded = new Promise((ok, fail) => { img.onload = ok; img.onerror = fail; });
-    img.src = `structure/${stem}.svg?r=${rotation.map(v => v.toFixed(6))}&h=${+$('#hydrogens').checked}`;
-    try { await loaded; canvas.replaceChildren(img); resize(); } catch { canvas.textContent = 'The structure could not be drawn.'; }
-    busy = false;
-    if (again) { again = false; redraw(); }
-  }
-  /** Static copy of the page: views drawn in advance about the vertical axis. */
-  async function showView() {
-    if (!views) {
-      const loading = stem;
-      try {
-        const r = await fetch(`structure/${stem}.json.gz`);
-        if (!r.ok) throw new Error();
-        const svgs = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
-        if (loading !== stem) return;
-        views = svgs.map(svg => URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})));
-      } catch { canvas.textContent = 'The structure could not be drawn.'; return; }
-    }
-    const n = views.length, img = canvas.querySelector('img') ?? el('img', {alt: ''});
-    img.src = views[((Math.round(angle / (2 * Math.PI) * n) % n) + n) % n];
-    if (!img.isConnected) { canvas.replaceChildren(img); img.onload = resize; }
-  }
-  function resize() {
-    const img = canvas.querySelector('img');
-    if (img) img.style.width = img.style.height = `${zoom * Math.min(canvas.clientWidth, canvas.clientHeight)}px`;
-  }
-  function turn(dx, dy) {  // pixels; rotation about the vertical, then the horizontal screen axis
-    if (data.frames) { angle += dx * 0.01; return showView(); }
-    const [a, b] = [dx * 0.01, dy * 0.01], [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
-    const step = [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];
-    rotation = rotation.map((_, i) => [0, 1, 2].reduce((sum, k) => sum + step[3 * Math.floor(i / 3) + k] * rotation[3 * k + i % 3], 0));
-    redraw();
-  }
-  const scale = f => { zoom = Math.min(8, Math.max(0.5, zoom * f)); resize(); };
-  function reset() { rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1]; zoom = 1; angle = 0; redraw(); }
-  function choose(next) {
-    if (next !== stem) views = undefined;
-    stem = next;
-    const x = s.structures.find(x => x.stem === stem);
-    caption.replaceChildren(...formula(x.formula), ` · ${x.atoms} atoms${s.charge ? ` · charge ${s.charge > 0 ? '+' : ''}${s.charge}` : ''}${s.truncated ? ' · truncated: simplified relative to the article' : ''}`);
-    tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === stem));
-    fingerprints.replaceChildren(...[['InChI', x.inchi], ['MolBar', x.molbar]].filter(f => f[1]).map(f => fingerprint(...f)));
-    reset();
-  }
-
-  canvas.addEventListener('pointerdown', e => canvas.setPointerCapture(e.pointerId));
-  canvas.addEventListener('pointermove', e => { if (canvas.hasPointerCapture(e.pointerId)) turn(e.movementX, e.movementY); });
-  canvas.addEventListener('wheel', e => { e.preventDefault(); scale(Math.exp(-e.deltaY * 0.002)); }, {passive: false});
-  canvas.addEventListener('keydown', e => {
-    const action = {ArrowLeft: () => turn(-15, 0), ArrowRight: () => turn(15, 0), ArrowUp: () => turn(0, -15), ArrowDown: () => turn(0, 15),
-      '+': () => scale(1.2), '-': () => scale(1 / 1.2)}[e.key];
-    if (action) { e.preventDefault(); action(); }
-  });
-  new ResizeObserver(resize).observe(canvas);
-
-  const tabs = el('span', {class: 'units', role: 'group', 'aria-label': 'Molecule'},
-    ...(s.structures.length > 1 ? s.structures.map(x => el('button', {onclick: () => choose(x.stem)}, x.stem)) : []));
-  const fingerprints = el('div');
-  const card = el('section', {class: 'card molecule'},
-    el('header', {}, el('h2', {}, `${s.id}  ${s.name}`), caption, tabs), canvas,
-    el('footer', {class: 'muted'}, el('span', {}, data.frames ? 'Drag sideways to rotate, scroll to zoom' : 'Drag to rotate, scroll to zoom'),
-      ...(Object.keys(data.bibtex).length ? [citations(s)] : []), el('button', {onclick: reset}, 'Reset view')), fingerprints);
-  card.redraw = redraw;
-  if (stem) choose(stem); else canvas.textContent = 'No structure in the dataset.';
-  return card;
-}
-
-// ---- spectra ----
-function ticks(lo, hi, n) {
-  const raw = (hi - lo) / n, p = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(m => m * p >= raw) * p;
-  const out = [];
-  for (let i = Math.ceil(lo / step); i * step <= hi * (1 + 1e-12); i++) out.push(+(i * step).toPrecision(12));
-  return out;
-}
-function interpolate([x, y], at) {
-  if (at < x[0] || at > x[x.length - 1]) return null;
-  const i = Math.max(1, x.findIndex(v => v >= at));
-  return y[i - 1] + (y[i] - y[i - 1]) * (at - x[i - 1]) / (x[i] - x[i - 1]);
-}
-/** Spectra shown, with the values to plot: as reported for one system, normalised for a comparison. */
-function series() {
-  return shown.flatMap(id => {
-    const seen = {};
-    return systems.get(id).spectra.map(s => {
-      const nth = seen[s.kind] = (seen[s.kind] ?? 0) + 1;
-      const [x, y] = s[unit], top = shown.length > 1 ? Math.max(...y.map(Math.abs)) : 1;
-      return {...s, id, dashed: nth > 1, data: [x, y.map(v => v / top)]};
-    });
-  });
-}
-function chart(kind, all) {
-  const own = all.filter(s => s.kind === kind);
-  const title = kind === 'CPL' ? 'Circularly polarized luminescence (CPL)' : 'Luminescence (LUM)';
-  const scaleText = shown.length > 1 ? 'normalised to the largest |value|' : [...new Set(own.map(quantity))].join(', ');
-  const card = el('section', {class: 'card'}, el('h2', {}, title, ' ', el('span', {class: 'muted', style: 'font-weight:400'}, scaleText)));
-  if (!own.length) { card.append(el('p', {class: 'muted'}, `No ${kind} spectrum in the dataset for this selection.`)); return card; }
-
-  $('#charts').append(card);
-  const W = card.clientWidth - 28, H = 235, L = 58, R = 8, T = 10, B = 38;
-  const xs = all.flatMap(s => [s.data[0][0], s.data[0].at(-1)]), x0 = Math.min(...xs), x1 = Math.max(...xs);  // same x range in both charts
-  const ys = own.flatMap(s => s.data[1]);
-  let y0 = Math.min(0, ...ys), y1 = Math.max(0, ...ys);
-  const pad = (y1 - y0 || 1) * 0.06;
-  y0 -= y0 < 0 ? pad : 0; y1 += y1 > 0 ? pad : 0;
-  const X = v => L + (v - x0) / (x1 - x0) * (W - L - R), Y = v => T + (y1 - v) / (y1 - y0) * (H - T - B);
-  const line = (a, b, c, d, stroke) => el('svg:line', {x1: a, y1: b, x2: c, y2: d, stroke});
-  const svg = el('svg:svg', {viewBox: `0 0 ${W} ${H}`, height: H, tabindex: 0, role: 'img',
-    'aria-label': `${title}: ${own.map(s => `${s.id} ${s.mol}`).join(', ')}. Left and right arrow keys move the readout.`});
-  for (const v of ticks(y0, y1, 4)) svg.append(line(L, Y(v), W - R, Y(v), 'var(--grid)'), el('svg:text', {x: L - 7, y: Y(v) + 4, 'text-anchor': 'end'}, String(+v.toPrecision(6))));
-  for (const v of ticks(x0, x1, 7)) svg.append(line(X(v), H - B, X(v), H - B + 4, 'var(--muted)'), el('svg:text', {x: X(v), y: H - B + 17, 'text-anchor': 'middle'}, String(v)));
-  svg.append(line(L, Y(0), W - R, Y(0), 'var(--muted)'),
-    el('svg:text', {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'}, unit === 'nm' ? 'Wavelength / nm' : 'Energy / eV'));
-  for (const s of own) svg.append(el('svg:path', {fill: 'none', stroke: colour(s.id), 'stroke-width': 2, 'stroke-linejoin': 'round',
-    ...(s.dashed ? {'stroke-dasharray': '6 4'} : {}),
-    d: s.data[0].map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(s.data[1][i]).toFixed(1)}`).join('')}));
-  const cross = line(0, T, 0, H - B, 'var(--muted)');
-  cross.style.display = 'none';
-  svg.append(cross);
-
-  let at = (x0 + x1) / 2;
-  const read = v => { at = Math.min(x1, Math.max(x0, v)); const box = svg.getBoundingClientRect(); readout(all, at, box.left + X(at) * box.width / W, box.top + 20); };
-  svg.addEventListener('pointermove', e => { const box = svg.getBoundingClientRect(); read(x0 + ((e.clientX - box.left) * W / box.width - L) / (W - L - R) * (x1 - x0)); });
-  svg.addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); read(at + d * (x1 - x0) / 100); } });
-  for (const name of ['pointerleave', 'blur']) svg.addEventListener(name, () => readout());
-  charts.push(v => { cross.style.display = v == null ? 'none' : ''; if (v != null) { cross.setAttribute('x1', X(v)); cross.setAttribute('x2', X(v)); } });
-  card.append(svg);
-  return card;
-}
-/** Crosshair in both charts and the values of all spectra at x; without arguments: hide. */
-function readout(all, at, left, top) {
-  const tip = $('#tip');
-  charts.forEach(move => move(at));
-  tip.hidden = at == null;
-  if (at == null) return;
-  tip.replaceChildren(el('strong', {}, unit === 'nm' ? `${at.toFixed(1)} nm` : `${at.toFixed(3)} eV`),
-    ...all.flatMap(s => {
-      const v = interpolate(s.data, at);
-      return v == null ? [] : [el('div', {}, key(s.id, s.dashed), el('strong', {}, number(v)), el('span', {class: 'muted'}, s.file.replace('.csv', '')))];
-    }));
-  tip.style.left = `${left + tip.offsetWidth + 24 > innerWidth ? left - tip.offsetWidth - 12 : left + 12}px`;
-  tip.style.top = `${top}px`;
-}
-
-// ---- measurement conditions ----
-function drawTable(all) {
-  const compare = shown.length > 1, none = () => el('span', {class: 'muted'}, 'not reported');
-  const head = ['Spectrum', 'Molecule', 'Quantity', 'Solvent', 'T / K', 'c / M', 'λirr / nm', 'Article', 'Data'];
-  if (compare) head.splice(2, 0, `Similarity to ${shown[0]}`);
-  $('thead').replaceChildren(el('tr', {}, ...head.map(h => el('th', {}, h))));
-  $('tbody').replaceChildren(...all.map(s => {
-    const cells = [el('span', {}, key(s.id, s.dashed), ` ${s.file.replace('.csv', '')}`), s.mol, quantity(s), s.solvent,
-      s.T ?? none(), s.c ? s.c.toExponential().replace('e', ' × 10^').replace('^+', '^') : none(), s.irrad ?? none(),
-      el('a', {href: `https://doi.org/${s.doi}`, target: '_blank', rel: 'noreferrer'}, s.doi),
-      el('a', {href: `spectrum/${s.file}`, target: '_blank'}, 'csv')];
-    if (compare) {
-      const cell = el('span', {}, '…'), ref = all.find(r => r.id === shown[0] && r.kind === s.kind);
-      cells.splice(2, 0, cell);
-      if (!ref) cell.textContent = `no ${s.kind} in ${shown[0]}`;
-      else if (ref.file === s.file) cell.textContent = 'reference';
-      else {
-        const v = data.similarity[`${ref.file}|${s.file}`] ?? data.similarity[`${s.file}|${ref.file}`];
-        cell.textContent = v == null ? '–' : v.toFixed(2).replace('-', '−');
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>spectralib</title>
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        /* spectralib colours, as in docs/source/_static/custom.css */
+        --navy: #00185b;
+        --cyan: #0a86a8;
+        --accent: #0e5f9b;
+        --page: #f3f5f8;
+        --surface: #ffffff;
+        --text: #191919;
+        --muted: #5b6270;
+        --line: #d6dde7;
+        --grid: #e9edf2;
+        --s0: #257de0;
+        --s1: #f47230;
+        --s2: #00b894;
+        --s3: #f2a600;
       }
-    }
-    return el('tr', {}, ...cells.map(c => el('td', {}, ...(String(c).includes('10^') ? power(c) : [c]))));
-  }));
-  $('#notes').replaceChildren(
-    ...(compare ? [el('p', {}, 'Similarity: signed cosine on the energy axis. 1 is the same band shape, 0 no overlap, −1 the mirror image.')] : []),
-    ...(unit === 'ev' ? [el('p', {}, 'Energy axis: intensities are multiplied by λ² (Jacobian), except g_lum.')] : []),
-    el('p', {}, 'Structures: GFN2-xTB. See ',
-      el('a', {href: 'https://rwth-bannwarthlab.pages.git.nrw/spectralib/data.html', target: '_blank', rel: 'noreferrer'}, 'overview table in the documentation'),
-      ' for further information. Data: CC BY 4.0, please cite ', el('a', {href: 'https://doi.org/10.5281/zenodo.24260546', target: '_blank', rel: 'noreferrer'}, '10.5281/zenodo.24260546'), ' and the article.'));
-}
-const power = text => { const [a, b] = text.split('10^'); return [`${a}10`, el('sup', {}, b.replace('-', '−'))]; };
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --navy: #b9cdf5;
+          --cyan: #4cc3e2;
+          --accent: #7db8ea;
+          --page: #101114;
+          --surface: #191919;
+          --text: #efefef;
+          --muted: #a3a8b2;
+          --line: #363a42;
+          --grid: #282b31;
+          --s0: #338ced;
+          --s1: #e76624;
+          --s2: #00a888;
+          --s3: #d28e05;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        height: 100vh;
+        display: grid;
+        grid-template-columns: 330px minmax(0, 1fr);
+        background: var(--page);
+        color: var(--text);
+        font:
+          14px/1.45 system-ui,
+          sans-serif;
+      }
+      a {
+        color: var(--accent);
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 5px 9px;
+      }
+      button {
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        color: var(--navy);
+      }
+      h1 span {
+        color: var(--cyan);
+      }
+      h2 {
+        margin: 0;
+        font-size: 15px;
+      }
+      sub {
+        line-height: 0;
+      }
+      .muted {
+        color: var(--muted);
+      }
 
-// ---- page ----
-function drawSpectra() {
-  readout();
-  charts = [];
-  $('#charts').replaceChildren();
-  const all = series();
-  for (const kind of ['CPL', 'LUM']) $('#charts').append(chart(kind, all));
-  drawTable(all);
-  document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === unit));
-}
-const cards = new Map();  // kept between draws, so a molecule keeps its orientation when another one is added
-function draw() {
-  for (const id of cards.keys()) if (!shown.includes(id)) cards.delete(id);
-  for (const id of shown) if (!cards.has(id)) cards.set(id, molecule(systems.get(id)));
-  $('#molecules').className = ['', 'one', 'two', 'many', 'many'][shown.length];
-  $('#molecules').replaceChildren(...shown.map(id => cards.get(id)));
-  $('#chips').replaceChildren(...shown.map(id => {
-    const s = systems.get(id);
-    return el('span', {class: 'chip'}, key(id), `${id}  ${s.name}`,
-      ...(shown.length > 1 ? [el('button', {'aria-label': `Remove system ${id}`, onclick: () => select(shown.filter(i => i !== id))}, '×')] : [' ']));
-  }), ...(shown.length > 1 ? [] : [el('span', {class: 'muted'}, 'Select “Compare” in the list to add a system.')]));
-  markList();
-  drawSpectra();
-}
+      aside {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        background: var(--surface);
+        border-right: 1px solid var(--line);
+      }
+      .search {
+        padding: 16px;
+        display: grid;
+        gap: 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .search p {
+        margin: 0;
+      }
+      #list {
+        list-style: none;
+        margin: 0;
+        padding: 6px;
+        overflow-y: auto;
+        flex: 1;
+      }
+      #list li {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 8px;
+        padding-right: 8px;
+        border-left: 4px solid transparent;
+      }
+      #list li:hover {
+        background: var(--page);
+      }
+      #list li[hidden] {
+        display: none;
+      }
+      #list .open {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        text-align: left;
+        border: 0;
+        background: none;
+        padding: 5px;
+      }
+      #list img {
+        width: 54px;
+        height: 54px;
+        flex: none;
+        background: #fff;
+        border-radius: 6px;
+      }
+      #list .open > span {
+        min-width: 0;
+      }
+      #list .open > span > * {
+        display: block;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      #list .add {
+        font-size: 12px;
+        padding: 3px 7px;
+      }
+      #list .add:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
 
-fetch('dataset.json').then(r => r.json()).then(loaded => {
-  data = loaded;
-  if (data.frames) $('#hydrogens').parentElement.hidden = true;
-  for (const s of data.systems) systems.set(s.id, s);
-  const spectra = data.systems.flatMap(s => s.spectra), n = kind => spectra.filter(s => s.kind === kind).length;
-  $('#summary').textContent = `Version ${data.version}: ${systems.size} systems, ${n('LUM')} LUM and ${n('CPL')} CPL spectra from ${new Set(spectra.map(s => s.doi.toLowerCase())).size} articles`;
-  if (data.errors.length) $('#errors').append(el('div', {class: 'card alert', role: 'alert'}, el('strong', {}, 'Files that could not be read'), ...data.errors.map(e => el('div', {}, e))));
-  if (!systems.size) return;
-  buildList();
-  readAddress();
-  addEventListener('hashchange', readAddress);
-  addEventListener('resize', drawSpectra);
-  const closeMenus = e => document.querySelectorAll('.menu[open]').forEach(m => { if (e.key === 'Escape' || (!e.key && !m.contains(e.target))) m.open = false; });
-  addEventListener('pointerdown', closeMenus);
-  addEventListener('keydown', closeMenus);
-  $('#query').addEventListener('input', filterList);
-  $('#solvent').addEventListener('input', filterList);
-  $('#hydrogens').addEventListener('change', () => cards.forEach(c => c.redraw()));
-  document.querySelectorAll('[data-unit]').forEach(b => b.addEventListener('click', () => { unit = b.dataset.unit; drawSpectra(); }));
-}).catch(() => { $('#summary').textContent = 'The dataset could not be loaded. Is browse_dataset still running?'; });
-</script>
-</body>
+      main {
+        overflow-y: auto;
+        padding: 16px 20px;
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 14px;
+        margin-bottom: 14px;
+      }
+      .bar .space {
+        flex: 1;
+      }
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 4px 6px 4px 12px;
+      }
+      .chip button {
+        border: 0;
+        padding: 0 6px;
+        background: none;
+      }
+      .key {
+        display: inline-block;
+        width: 20px;
+        height: 0;
+        border-top: 3px solid;
+        vertical-align: middle;
+        flex: none;
+      }
+      .key.dashed {
+        border-top-style: dashed;
+      }
+      .units {
+        display: inline-flex;
+      }
+      .units button {
+        border-radius: 0;
+      }
+      .units button:first-child {
+        border-radius: 6px 0 0 6px;
+      }
+      .units button:last-child {
+        border-radius: 0 6px 6px 0;
+        margin-left: -1px;
+      }
+      button[aria-pressed='true'] {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: var(--surface);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 12px 14px;
+        min-width: 0;
+      }
+      .view {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: 14px;
+      }
+      #molecules {
+        display: grid;
+        gap: 14px;
+        align-content: stretch;
+      }
+      #molecules.many {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      #charts,
+      .spectra {
+        display: grid;
+        gap: 14px;
+        align-content: start;
+      }
+      #upload .bar {
+        margin: 0;
+      }
+      #upload p {
+        margin: 8px 0 0;
+        font-size: 12.5px;
+      }
+      .molecule {
+        display: flex;
+        flex-direction: column;
+      }
+      .molecule header {
+        display: flex;
+        align-items: baseline;
+        gap: 4px 10px;
+        flex-wrap: wrap;
+      }
+      .molecule footer {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+      .molecule footer button,
+      .menu summary {
+        padding: 4px 8px;
+      }
+      .molecule footer > span {
+        flex: 1 1 150px;
+      }
+      .menu summary {
+        cursor: pointer;
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        color: var(--text);
+        white-space: nowrap;
+      }
+      .menu > div {
+        position: absolute;
+        z-index: 1;
+        right: 0;
+        bottom: upload(100% + 4px);
+        width: min(230px, 100%);
+        padding: 4px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        box-shadow: 0 4px 14px #0003;
+      }
+      .menu > div button {
+        display: block;
+        width: 100%;
+        border: 0;
+        text-align: left;
+      }
+      .menu > div button:hover {
+        background: var(--page);
+      }
+      .menu > div span {
+        display: block;
+      }
+      .menu > div p {
+        margin: 4px 8px;
+      }
+      .fingerprint {
+        display: flex;
+        align-items: start;
+        gap: 8px;
+        border-top: 1px solid var(--grid);
+        margin-top: 8px;
+        padding-top: 8px;
+        font-size: 12px;
+      }
+      .fingerprint details {
+        flex: 1;
+        min-width: 0;
+      }
+      .fingerprint summary {
+        cursor: pointer;
+        padding: 3px 0;
+      }
+      .fingerprint code {
+        display: block;
+        overflow-wrap: anywhere;
+        max-height: 130px;
+        overflow-y: auto;
+      }
+      .fingerprint button {
+        padding: 2px 7px;
+      }
+      /* white in dark mode as well: xyzrender draws black bonds */
+      .canvas {
+        flex: 1;
+        min-height: 210px;
+        height: 0;
+        margin: 10px 0 8px;
+        background: #fff;
+        border-radius: 8px;
+        overflow: hidden;
+        position: relative;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        color: #191919;
+      }
+      .one .canvas {
+        min-height: 380px;
+      }
+      .canvas:active {
+        cursor: grabbing;
+      }
+      .canvas img {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        max-width: none;
+        pointer-events: none;
+      }
+      svg {
+        display: block;
+        width: 100%;
+        touch-action: pan-y;
+      }
+      svg text {
+        fill: var(--muted);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .table {
+        overflow-x: auto;
+        margin-top: 14px;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 6px 10px;
+        border-bottom: 1px solid var(--grid);
+        white-space: nowrap;
+      }
+      th {
+        color: var(--muted);
+        font-weight: 600;
+      }
+      #tip {
+        position: fixed;
+        z-index: 2;
+        pointer-events: none;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 7px 10px;
+        box-shadow: 0 4px 14px #0003;
+        font-size: 13px;
+      }
+      #tip div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .notes {
+        margin: 14px 0 0;
+        font-size: 12.5px;
+      }
+      .alert {
+        border-left: 4px solid #dc3c3d;
+        margin-bottom: 14px;
+      }
+      @media (max-width: 1000px) {
+        body {
+          grid-template-columns: minmax(0, 1fr);
+          height: auto;
+        }
+        aside {
+          max-height: 45vh;
+        }
+        .view {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .canvas {
+          min-height: 300px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <aside>
+      <div class="search">
+        <h1>spectra<span>lib</span></h1>
+        <p class="muted" id="summary">Loading the dataset …</p>
+        <input id="query" type="search" placeholder="Name, formula, number, DOI" aria-label="Search systems" />
+        <select id="solvent" aria-label="Solvent">
+          <option value="">All solvents</option>
+        </select>
+        <p class="muted" id="found" role="status"></p>
+      </div>
+      <ul id="list"></ul>
+    </aside>
+    <main>
+      <div id="errors"></div>
+      <div class="bar">
+        <span id="chips" class="bar" style="margin: 0"></span>
+        <span class="space"></span>
+        <label><input type="checkbox" id="hydrogens" /> Show C–H hydrogens</label>
+        <span class="units" role="group" aria-label="Unit of the x axis">
+          <button data-unit="nm">Wavelength (nm)</button><button data-unit="ev">Energy (eV)</button>
+        </span>
+      </div>
+      <div class="view">
+        <div id="molecules"></div>
+        <div class="spectra">
+          <div id="charts"></div>
+          <section class="card" id="upload">
+            <div class="bar">
+              <select id="upload-kind" aria-label="Type of your spectrum">
+                <option>CPL</option>
+                <option>LUM</option>
+              </select>
+              <input
+                type="file"
+                id="upload-file"
+                aria-label="Upload a spectrum"
+                accept=".csv,.txt,text/csv,text/plain"
+              />
+              <span id="upload-status" class="muted" role="status"></span>
+            </div>
+            <div id="upload-result"></div>
+          </section>
+        </div>
+      </div>
+      <div class="card table">
+        <table>
+          <thead></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="notes muted" id="notes"></div>
+      <footer class="notes muted">
+        © 2026 the spectralib authors: Mike Pauls, Nicole Maser, Gereon Feldmann, Christoph Bannwarth. Code:
+        BSD-3-Clause.
+      </footer>
+    </main>
+    <div id="tip" hidden></div>
+
+    <script>
+      'use strict';
+      const MAX = 4; // systems in one comparison, one validated colour each
+      const QUANTITY = {di: 'ΔI', cpl: 'CPL', cpf: 'CPF', glum: 'g_lum', i: 'Intensity', dc: 'DC'};
+      const $ = s => document.querySelector(s);
+      const systems = new Map();
+      const slots = new Map(); // system id -> colour, kept while the system is shown
+      let shown = [],
+        unit = 'nm',
+        charts = [],
+        data;
+      let upload = null; // the user's spectrum, compared by the local server: {ref, name, nm, ev, metrics}
+
+      /** Element with properties and children; strings become text, so names from files are never HTML. */
+      function el(tag, props = {}, ...children) {
+        const node = tag.startsWith('svg:')
+          ? document.createElementNS('http://www.w3.org/2000/svg', tag.slice(4))
+          : document.createElement(tag);
+        for (const [k, v] of Object.entries(props))
+          k.startsWith('on') ? node.addEventListener(k.slice(2), v) : node.setAttribute(k, v);
+        node.append(...children);
+        return node;
+      }
+      const formula = text => text.split(/(\d+)/).map(p => (/\d/.test(p) ? el('sub', {}, p) : p));
+      const colour = id => `var(--s${slots.get(id)})`;
+      const key = (id, dashed) => el('span', {class: dashed ? 'key dashed' : 'key', style: `color:${colour(id)}`});
+      const quantity = s =>
+        `${QUANTITY[s.quant] ?? s.quant}${s.quant === 'glum' ? '' : ` (${s.unit === '0' ? 'arb. u.' : s.unit})`}`;
+      const number = v => String(+v.toPrecision(4));
+
+      // ---- selection: the address (#9,12) is the state, so reload, back and bookmarks work ----
+      const select = ids => {
+        location.hash = ids.join(',');
+      };
+      function readAddress() {
+        const ids = [...new Set(location.hash.slice(1).split(',').map(Number))]
+          .filter(id => systems.has(id))
+          .slice(0, MAX);
+        shown = ids.length ? ids : [systems.keys().next().value];
+        for (const id of slots.keys()) if (!shown.includes(id)) slots.delete(id);
+        for (const id of shown)
+          if (!slots.has(id))
+            slots.set(
+              id,
+              [0, 1, 2, 3].find(s => ![...slots.values()].includes(s)),
+            );
+        draw();
+        if ($('#upload-file').files.length) runCompare();
+      }
+
+      // ---- list of systems ----
+      function buildList() {
+        for (const s of systems.values()) {
+          const solvents = [...new Set(s.spectra.map(x => x.solvent))];
+          const kinds = [...new Set(s.spectra.map(x => x.kind))];
+          const item = el(
+            'li',
+            {},
+            el(
+              'button',
+              {class: 'open', title: s.name, onclick: () => select([s.id])},
+              ...(s.structures.length
+                ? [el('img', {src: `structure/${s.structures[0].stem}.svg`, loading: 'lazy', alt: ''})]
+                : []),
+              el(
+                'span',
+                {},
+                el('strong', {}, `${s.id}  ${s.name}`),
+                el('span', {}, ...s.structures.flatMap((x, i) => [...(i ? [' + '] : []), ...formula(x.formula)])),
+                el('span', {class: 'muted'}, `${kinds.join(' + ')} · ${solvents.join(', ')}`),
+              ),
+            ),
+            el('button', {
+              class: 'add',
+              onclick: () => select(shown.includes(s.id) ? shown.filter(i => i !== s.id) : [...shown, s.id]),
+            }),
+          );
+          s.item = item;
+          s.solvents = solvents;
+          s.text = [s.id, ...s.spectra.flatMap(x => [x.mol, x.doi]), ...s.structures.map(x => x.formula), ...solvents]
+            .join(' ')
+            .toLowerCase();
+          $('#list').append(item);
+        }
+        const count = new Map();
+        for (const s of systems.values()) for (const x of s.solvents) count.set(x, (count.get(x) ?? 0) + 1);
+        for (const x of [...count.keys()].sort())
+          $('#solvent').append(el('option', {value: x}, `${x} (${count.get(x)})`));
+      }
+      function filterList() {
+        const words = $('#query').value.toLowerCase().split(/\s+/),
+          solvent = $('#solvent').value;
+        let n = 0;
+        for (const s of systems.values()) {
+          const hit = words.every(w => s.text.includes(w)) && (!solvent || s.solvents.includes(solvent));
+          s.item.hidden = !hit;
+          n += hit;
+        }
+        $('#found').textContent = n === systems.size ? '' : `${n} of ${systems.size} systems match`;
+      }
+      function markList() {
+        for (const s of systems.values()) {
+          const on = shown.includes(s.id),
+            add = s.item.querySelector('.add');
+          s.item.style.borderLeftColor = on ? colour(s.id) : '';
+          add.textContent = on && shown.length > 1 ? 'Remove' : on ? 'Shown' : 'Compare';
+          add.disabled = on ? shown.length === 1 : shown.length === MAX;
+          add.title = add.disabled && !on ? `At most ${MAX} systems` : '';
+          add.setAttribute('aria-label', `${add.textContent} system ${s.id}`);
+        }
+      }
+
+      /** The name of the identifier; a click shows its text. */
+      function fingerprint(name, text) {
+        const copy = el(
+          'button',
+          {
+            title: `Copy ${name}`,
+            'aria-live': 'polite',
+            onclick: async () => {
+              try {
+                await navigator.clipboard.writeText(text);
+                copy.textContent = 'Copied';
+              } catch {
+                copy.textContent = 'Not copied';
+              }
+              setTimeout(() => {
+                copy.textContent = 'Copy';
+              }, 1500);
+            },
+          },
+          'Copy',
+        );
+        return el(
+          'div',
+          {class: 'fingerprint'},
+          el('details', {}, el('summary', {}, name), el('code', {}, text)),
+          copy,
+        );
+      }
+      /** Menu that saves the references of a system as a BibTeX file; each choice contains the one before. */
+      function citations(s) {
+        const {dataset, structure, tools} = data.references,
+          spectra = [...s.articles, ...dataset];
+        const save = keys => {
+          const url = URL.createObjectURL(
+            new Blob([keys.map(k => data.bibtex[k] + '\n').join('\n')], {type: 'application/x-bibtex'}),
+          );
+          el('a', {href: url, download: `spectralib_${s.id}.bib`}).click();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          menu.open = false;
+        };
+        const choice = (name, text, keys) =>
+          el(
+            'button',
+            {onclick: () => save(keys)},
+            el('strong', {}, `${name} (${keys.length})`),
+            el('span', {class: 'muted'}, text),
+          );
+        const menu = el(
+          'details',
+          {class: 'menu'},
+          el('summary', {}, 'Citations'),
+          el(
+            'div',
+            {},
+            el('p', {class: 'muted'}, 'Save as a BibTeX file:'),
+            choice('Spectra', 'Articles and spectralib', spectra),
+            choice('Spectra and structure', 'Also GFN2-xTB and xtb', [...spectra, ...structure]),
+            choice('All', 'Also MolBar, InChI, Open Babel and xyzrender', [...spectra, ...structure, ...tools]),
+          ),
+        );
+        return menu;
+      }
+
+      // ---- molecules: xyzrender draws every orientation on the server ----
+      function molecule(s) {
+        let stem = s.structures[0]?.stem,
+          rotation,
+          zoom,
+          busy = false,
+          again = false,
+          angle = 0,
+          views;
+        const canvas = el('div', {
+          class: 'canvas',
+          tabindex: 0,
+          role: 'img',
+          'aria-label': `Structure of system ${s.id}. Arrow keys rotate, plus and minus zoom.`,
+        });
+        const caption = el('span', {class: 'muted'});
+
+        async function redraw() {
+          if (data.frames) return showView();
+          if (busy) {
+            again = true;
+            return;
+          } // one request at a time; the latest orientation follows
+          busy = true;
+          const img = new Image();
+          img.alt = '';
+          const loaded = new Promise((ok, fail) => {
+            img.onload = ok;
+            img.onerror = fail;
+          });
+          img.src = `structure/${stem}.svg?r=${rotation.map(v => v.toFixed(6))}&h=${+$('#hydrogens').checked}`;
+          try {
+            await loaded;
+            canvas.replaceChildren(img);
+            resize();
+          } catch {
+            canvas.textContent = 'The structure could not be drawn.';
+          }
+          busy = false;
+          if (again) {
+            again = false;
+            redraw();
+          }
+        }
+        /** Static copy of the page: views drawn in advance about the vertical axis. */
+        async function showView() {
+          if (!views) {
+            const loading = stem;
+            try {
+              const r = await fetch(`structure/${stem}.json.gz`);
+              if (!r.ok) throw new Error();
+              const svgs = await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json();
+              if (loading !== stem) return;
+              views = svgs.map(svg => URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'})));
+            } catch {
+              canvas.textContent = 'The structure could not be drawn.';
+              return;
+            }
+          }
+          const n = views.length,
+            img = canvas.querySelector('img') ?? el('img', {alt: ''});
+          img.src = views[((Math.round((angle / (2 * Math.PI)) * n) % n) + n) % n];
+          if (!img.isConnected) {
+            canvas.replaceChildren(img);
+            img.onload = resize;
+          }
+        }
+        function resize() {
+          const img = canvas.querySelector('img');
+          if (img) img.style.width = img.style.height = `${zoom * Math.min(canvas.clientWidth, canvas.clientHeight)}px`;
+        }
+        function turn(dx, dy) {
+          // pixels; rotation about the vertical, then the horizontal screen axis
+          if (data.frames) {
+            angle += dx * 0.01;
+            return showView();
+          }
+          const [a, b] = [dx * 0.01, dy * 0.01],
+            [ca, sa, cb, sb] = [Math.cos(a), Math.sin(a), Math.cos(b), Math.sin(b)];
+          const step = [ca, 0, sa, sb * sa, cb, -sb * ca, -cb * sa, sb, cb * ca];
+          rotation = rotation.map((_, i) =>
+            [0, 1, 2].reduce((sum, k) => sum + step[3 * Math.floor(i / 3) + k] * rotation[3 * k + (i % 3)], 0),
+          );
+          redraw();
+        }
+        const scale = f => {
+          zoom = Math.min(8, Math.max(0.5, zoom * f));
+          resize();
+        };
+        function reset() {
+          rotation = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+          zoom = 1;
+          angle = 0;
+          redraw();
+        }
+        function choose(next) {
+          if (next !== stem) views = undefined;
+          stem = next;
+          const x = s.structures.find(x => x.stem === stem);
+          caption.replaceChildren(
+            ...formula(x.formula),
+            ` · ${x.atoms} atoms${s.charge ? ` · charge ${s.charge > 0 ? '+' : ''}${s.charge}` : ''}${s.truncated ? ' · truncated: simplified relative to the article' : ''}`,
+          );
+          tabs.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.textContent === stem));
+          fingerprints.replaceChildren(
+            ...[
+              ['InChI', x.inchi],
+              ['MolBar', x.molbar],
+            ]
+              .filter(f => f[1])
+              .map(f => fingerprint(...f)),
+          );
+          reset();
+        }
+
+        canvas.addEventListener('pointerdown', e => canvas.setPointerCapture(e.pointerId));
+        canvas.addEventListener('pointermove', e => {
+          if (canvas.hasPointerCapture(e.pointerId)) turn(e.movementX, e.movementY);
+        });
+        canvas.addEventListener(
+          'wheel',
+          e => {
+            e.preventDefault();
+            scale(Math.exp(-e.deltaY * 0.002));
+          },
+          {passive: false},
+        );
+        canvas.addEventListener('keydown', e => {
+          const action = {
+            ArrowLeft: () => turn(-15, 0),
+            ArrowRight: () => turn(15, 0),
+            ArrowUp: () => turn(0, -15),
+            ArrowDown: () => turn(0, 15),
+            '+': () => scale(1.2),
+            '-': () => scale(1 / 1.2),
+          }[e.key];
+          if (action) {
+            e.preventDefault();
+            action();
+          }
+        });
+        new ResizeObserver(resize).observe(canvas);
+
+        const tabs = el(
+          'span',
+          {class: 'units', role: 'group', 'aria-label': 'Molecule'},
+          ...(s.structures.length > 1
+            ? s.structures.map(x => el('button', {onclick: () => choose(x.stem)}, x.stem))
+            : []),
+        );
+        const fingerprints = el('div');
+        const card = el(
+          'section',
+          {class: 'card molecule'},
+          el('header', {}, el('h2', {}, `${s.id}  ${s.name}`), caption, tabs),
+          canvas,
+          el(
+            'footer',
+            {class: 'muted'},
+            el('span', {}, data.frames ? 'Drag sideways to rotate, scroll to zoom' : 'Drag to rotate, scroll to zoom'),
+            ...(Object.keys(data.bibtex).length ? [citations(s)] : []),
+            el('button', {onclick: reset}, 'Reset view'),
+          ),
+          fingerprints,
+        );
+        card.redraw = redraw;
+        if (stem) choose(stem);
+        else canvas.textContent = 'No structure in the dataset.';
+        return card;
+      }
+
+      // ---- spectra ----
+      function ticks(lo, hi, n) {
+        const raw = (hi - lo) / n,
+          p = 10 ** Math.floor(Math.log10(raw)),
+          step = [1, 2, 5, 10].find(m => m * p >= raw) * p;
+        const out = [];
+        for (let i = Math.ceil(lo / step); i * step <= hi * (1 + 1e-12); i++) out.push(+(i * step).toPrecision(12));
+        return out;
+      }
+      function interpolate([x, y], at) {
+        if (at < x[0] || at > x[x.length - 1]) return null;
+        const i = Math.max(
+          1,
+          x.findIndex(v => v >= at),
+        );
+        return y[i - 1] + ((y[i] - y[i - 1]) * (at - x[i - 1])) / (x[i] - x[i - 1]);
+      }
+      /** Spectra shown, with the values to plot: as reported for one system, normalised for a comparison. */
+      function series() {
+        return shown.flatMap(id => {
+          const seen = {};
+          return systems.get(id).spectra.map(s => {
+            const nth = (seen[s.kind] = (seen[s.kind] ?? 0) + 1);
+            const [x, y] = s[unit],
+              top = shown.length > 1 ? Math.max(...y.map(Math.abs)) : 1;
+            return {...s, id, dashed: nth > 1, data: [x, y.map(v => v / top)]};
+          });
+        });
+      }
+      function chart(kind, all) {
+        const own = all.filter(s => s.kind === kind);
+        const title = kind === 'CPL' ? 'Circularly polarized luminescence (CPL)' : 'Luminescence (LUM)';
+        const scaleText =
+          shown.length > 1 ? 'normalised to the largest |value|' : [...new Set(own.map(quantity))].join(', ');
+        const card = el(
+          'section',
+          {class: 'card'},
+          el('h2', {}, title, ' ', el('span', {class: 'muted', style: 'font-weight:400'}, scaleText)),
+        );
+        if (!own.length) {
+          card.append(el('p', {class: 'muted'}, `No ${kind} spectrum in the dataset for this selection.`));
+          return card;
+        }
+
+        $('#charts').append(card);
+        const W = card.clientWidth - 28,
+          H = 235,
+          L = 58,
+          R = 8,
+          T = 10,
+          B = 38;
+        const xs = all.flatMap(s => [s.data[0][0], s.data[0].at(-1)]),
+          x0 = Math.min(...xs),
+          x1 = Math.max(...xs); // same x range in both charts
+        // the user's spectrum, inside the x range, scaled to the largest |value| of the dataset spectrum it is compared with
+        const ref = upload && own.find(s => s.file === upload.ref);
+        let overlay = null;
+        if (ref) {
+          const [cx, cy] = upload[unit],
+            scale = Math.max(...ref.data[1].map(Math.abs)) / (Math.max(...cy.map(Math.abs)) || 1);
+          const keep = cx.flatMap((v, i) => (v >= x0 && v <= x1 ? [i] : []));
+          overlay = [keep.map(i => cx[i]), keep.map(i => cy[i] * scale)];
+        }
+        const ys = [...own.flatMap(s => s.data[1]), ...(overlay ? overlay[1] : [])];
+        let y0 = Math.min(0, ...ys),
+          y1 = Math.max(0, ...ys);
+        const pad = (y1 - y0 || 1) * 0.06;
+        y0 -= y0 < 0 ? pad : 0;
+        y1 += y1 > 0 ? pad : 0;
+        const X = v => L + ((v - x0) / (x1 - x0)) * (W - L - R),
+          Y = v => T + ((y1 - v) / (y1 - y0)) * (H - T - B);
+        const line = (a, b, c, d, stroke) => el('svg:line', {x1: a, y1: b, x2: c, y2: d, stroke});
+        const svg = el('svg:svg', {
+          viewBox: `0 0 ${W} ${H}`,
+          height: H,
+          tabindex: 0,
+          role: 'img',
+          'aria-label': `${title}: ${own.map(s => `${s.id} ${s.mol}`).join(', ')}. Left and right arrow keys move the readout.`,
+        });
+        for (const v of ticks(y0, y1, 4))
+          svg.append(
+            line(L, Y(v), W - R, Y(v), 'var(--grid)'),
+            el('svg:text', {x: L - 7, y: Y(v) + 4, 'text-anchor': 'end'}, String(+v.toPrecision(6))),
+          );
+        for (const v of ticks(x0, x1, 7))
+          svg.append(
+            line(X(v), H - B, X(v), H - B + 4, 'var(--muted)'),
+            el('svg:text', {x: X(v), y: H - B + 17, 'text-anchor': 'middle'}, String(v)),
+          );
+        svg.append(
+          line(L, Y(0), W - R, Y(0), 'var(--muted)'),
+          el(
+            'svg:text',
+            {x: (L + W - R) / 2, y: H - 4, 'text-anchor': 'middle'},
+            unit === 'nm' ? 'Wavelength / nm' : 'Energy / eV',
+          ),
+        );
+        for (const s of own)
+          svg.append(
+            el('svg:path', {
+              fill: 'none',
+              stroke: colour(s.id),
+              'stroke-width': 2,
+              'stroke-linejoin': 'round',
+              ...(s.dashed ? {'stroke-dasharray': '6 4'} : {}),
+              d: s.data[0].map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(s.data[1][i]).toFixed(1)}`).join(''),
+            }),
+          );
+        if (overlay?.[0].length)
+          svg.append(
+            el('svg:path', {
+              fill: 'none',
+              stroke: 'var(--text)',
+              'stroke-width': 1.5,
+              'stroke-dasharray': '2 3',
+              d: overlay[0].map((v, i) => `${i ? 'L' : 'M'}${X(v).toFixed(1)} ${Y(overlay[1][i]).toFixed(1)}`).join(''),
+            }),
+          );
+        const cross = line(0, T, 0, H - B, 'var(--muted)');
+        cross.style.display = 'none';
+        svg.append(cross);
+
+        let at = (x0 + x1) / 2;
+        const read = v => {
+          at = Math.min(x1, Math.max(x0, v));
+          const box = svg.getBoundingClientRect();
+          readout(all, at, box.left + (X(at) * box.width) / W, box.top + 20);
+        };
+        svg.addEventListener('pointermove', e => {
+          const box = svg.getBoundingClientRect();
+          read(x0 + ((((e.clientX - box.left) * W) / box.width - L) / (W - L - R)) * (x1 - x0));
+        });
+        svg.addEventListener('keydown', e => {
+          const d = {ArrowLeft: -1, ArrowRight: 1}[e.key];
+          if (d) {
+            e.preventDefault();
+            read(at + (d * (x1 - x0)) / 100);
+          }
+        });
+        for (const name of ['pointerleave', 'blur']) svg.addEventListener(name, () => readout());
+        charts.push(v => {
+          cross.style.display = v == null ? 'none' : '';
+          if (v != null) {
+            cross.setAttribute('x1', X(v));
+            cross.setAttribute('x2', X(v));
+          }
+        });
+        card.append(svg);
+        return card;
+      }
+      /** Crosshair in both charts and the values of all spectra at x; without arguments: hide. */
+      function readout(all, at, left, top) {
+        const tip = $('#tip');
+        charts.forEach(move => move(at));
+        tip.hidden = at == null;
+        if (at == null) return;
+        tip.replaceChildren(
+          el('strong', {}, unit === 'nm' ? `${at.toFixed(1)} nm` : `${at.toFixed(3)} eV`),
+          ...all.flatMap(s => {
+            const v = interpolate(s.data, at);
+            return v == null
+              ? []
+              : [
+                  el(
+                    'div',
+                    {},
+                    key(s.id, s.dashed),
+                    el('strong', {}, number(v)),
+                    el('span', {class: 'muted'}, s.file.replace('.csv', '')),
+                  ),
+                ];
+          }),
+        );
+        tip.style.left = `${left + tip.offsetWidth + 24 > innerWidth ? left - tip.offsetWidth - 12 : left + 12}px`;
+        tip.style.top = `${top}px`;
+      }
+
+      // ---- measurement conditions ----
+      function drawTable(all) {
+        const compare = shown.length > 1,
+          none = () => el('span', {class: 'muted'}, 'not reported');
+        const head = ['Spectrum', 'Molecule', 'Quantity', 'Solvent', 'T / K', 'c / M', 'λirr / nm', 'Article', 'Data'];
+        if (compare) head.splice(2, 0, `Similarity to ${shown[0]}`);
+        $('thead').replaceChildren(el('tr', {}, ...head.map(h => el('th', {}, h))));
+        $('tbody').replaceChildren(
+          ...all.map(s => {
+            const cells = [
+              el('span', {}, key(s.id, s.dashed), ` ${s.file.replace('.csv', '')}`),
+              s.mol,
+              quantity(s),
+              s.solvent,
+              s.T ?? none(),
+              s.c ? s.c.toExponential().replace('e', ' × 10^').replace('^+', '^') : none(),
+              s.irrad ?? none(),
+              el('a', {href: `https://doi.org/${s.doi}`, target: '_blank', rel: 'noreferrer'}, s.doi),
+              el('a', {href: `spectrum/${s.file}`, target: '_blank'}, 'csv'),
+            ];
+            if (compare) {
+              const cell = el('span', {}, '…'),
+                ref = all.find(r => r.id === shown[0] && r.kind === s.kind);
+              cells.splice(2, 0, cell);
+              if (!ref) cell.textContent = `no ${s.kind} in ${shown[0]}`;
+              else if (ref.file === s.file) cell.textContent = 'reference';
+              else {
+                const v = data.similarity[`${ref.file}|${s.file}`] ?? data.similarity[`${s.file}|${ref.file}`];
+                cell.textContent = v == null ? '–' : v.toFixed(2).replace('-', '−');
+              }
+            }
+            return el('tr', {}, ...cells.map(c => el('td', {}, ...(String(c).includes('10^') ? power(c) : [c]))));
+          }),
+        );
+        $('#notes').replaceChildren(
+          ...(compare
+            ? [
+                el(
+                  'p',
+                  {},
+                  'Similarity: signed cosine on the energy axis. 1 is the same band shape, 0 no overlap, −1 the mirror image.',
+                ),
+              ]
+            : []),
+          ...(unit === 'ev'
+            ? [el('p', {}, 'Energy axis: intensities are multiplied by λ² (Jacobian), except g_lum.')]
+            : []),
+          el(
+            'p',
+            {},
+            'Structures: GFN2-xTB. See ',
+            el(
+              'a',
+              {
+                href: 'https://rwth-bannwarthlab.pages.git.nrw/spectralib/data.html',
+                target: '_blank',
+                rel: 'noreferrer',
+              },
+              'overview table in the documentation',
+            ),
+            ' for further information. Data: CC BY 4.0, please cite ',
+            el(
+              'a',
+              {href: 'https://doi.org/10.5281/zenodo.24260546', target: '_blank', rel: 'noreferrer'},
+              '10.5281/zenodo.24260546',
+            ),
+            ' and the article.',
+          ),
+        );
+      }
+      const power = text => {
+        const [a, b] = text.split('10^');
+        return [`${a}10`, el('sup', {}, b.replace('-', '−'))];
+      };
+
+      // ---- uploaded spectrum: compared by the local server, hidden in the static copy ----
+      function uploadNote() {
+        const m = upload.metrics,
+          fixed = v => (v == null ? '–' : v.toFixed(2).replace('-', '−')),
+          ev = v => `${v > 0 ? '+' : ''}${fixed(v)} eV`;
+        return el(
+          'p',
+          {},
+          el('strong', {}, `${upload.name} against ${upload.ref.replace('.csv', '')}`),
+          `: signed cosine ${fixed(m.cosine)}, optimal shift ${ev(m.shift)}, peak error ${ev(m.peak_error)}`,
+          'signs_match' in m ? `, main-band sign ${m.signs_match ? 'matches' : 'does not match'}.` : '.',
+          ' Dotted line: uploaded spectrum (unshifted, scaled to the largest absolute value of the reference).',
+        );
+      }
+      /** Compare the chosen file with the first spectrum of the chosen type of the selected system (local server only). */
+      async function runCompare() {
+        const file = $('#upload-file').files[0],
+          kind = $('#upload-kind').value;
+        const ref = file && systems.get(shown[0]).spectra.find(s => s.kind === kind);
+        const big = file?.size > data.max_upload; // the server would close the connection before it reads the file
+        const status = $('#upload-status');
+        upload = null;
+        status.title = '';
+        status.textContent = !file
+          ? ''
+          : big
+            ? `File larger than ${data.max_upload / 1e6} MB`
+            : ref
+              ? 'Comparing …'
+              : `No ${kind} spectrum for system ${shown[0]}`;
+        if (ref && !big) {
+          try {
+            const r = await fetch(`compare?ref=${encodeURIComponent(ref.file)}`, {method: 'POST', body: file});
+            const answer = await r.json().catch(() => ({error: `HTTP ${r.status}`}));
+            if (!r.ok)
+              throw Object.assign(new Error(r.status === 400 ? 'Invalid CSV format' : 'Comparison failed'), {
+                detail: answer.error,
+              });
+            upload = {...answer, ref: ref.file, name: file.name};
+            status.textContent = '';
+          } catch (e) {
+            status.textContent = 'detail' in e ? e.message : 'Comparison failed'; // else a network error
+            status.title = e.detail ?? e.message; // the server's reason, on hover
+          }
+        }
+        drawSpectra();
+      }
+
+      // ---- page ----
+      function drawSpectra() {
+        readout();
+        charts = [];
+        $('#charts').replaceChildren();
+        const all = series();
+        for (const kind of ['CPL', 'LUM']) $('#charts').append(chart(kind, all));
+        drawTable(all);
+        $('#upload-result').replaceChildren(...(upload && all.some(s => s.file === upload.ref) ? [uploadNote()] : []));
+        document.querySelectorAll('[data-unit]').forEach(b => b.setAttribute('aria-pressed', b.dataset.unit === unit));
+      }
+      const cards = new Map(); // kept between draws, so a molecule keeps its orientation when another one is added
+      function draw() {
+        for (const id of cards.keys()) if (!shown.includes(id)) cards.delete(id);
+        for (const id of shown) if (!cards.has(id)) cards.set(id, molecule(systems.get(id)));
+        $('#molecules').className = ['', 'one', 'two', 'many', 'many'][shown.length];
+        $('#molecules').replaceChildren(...shown.map(id => cards.get(id)));
+        $('#chips').replaceChildren(
+          ...shown.map(id => {
+            const s = systems.get(id);
+            return el(
+              'span',
+              {class: 'chip'},
+              key(id),
+              `${id}  ${s.name}`,
+              ...(shown.length > 1
+                ? [
+                    el(
+                      'button',
+                      {'aria-label': `Remove system ${id}`, onclick: () => select(shown.filter(i => i !== id))},
+                      '×',
+                    ),
+                  ]
+                : [' ']),
+            );
+          }),
+          ...(shown.length > 1 ? [] : [el('span', {class: 'muted'}, 'Select “Compare” in the list to add a system.')]),
+        );
+        markList();
+        drawSpectra();
+      }
+
+      fetch('dataset.json')
+        .then(r => r.json())
+        .then(loaded => {
+          data = loaded;
+          if (data.frames) $('#hydrogens').parentElement.hidden = $('#upload').hidden = true; // both need the local server
+          for (const s of data.systems) systems.set(s.id, s);
+          const spectra = data.systems.flatMap(s => s.spectra),
+            n = kind => spectra.filter(s => s.kind === kind).length;
+          $('#summary').textContent =
+            `Version ${data.version}: ${systems.size} systems, ${n('LUM')} LUM and ${n('CPL')} CPL spectra from ${new Set(spectra.map(s => s.doi.toLowerCase())).size} articles`;
+          if (data.errors.length)
+            $('#errors').append(
+              el(
+                'div',
+                {class: 'card alert', role: 'alert'},
+                el('strong', {}, 'Files that could not be read'),
+                ...data.errors.map(e => el('div', {}, e)),
+              ),
+            );
+          if (!systems.size) return;
+          buildList();
+          readAddress();
+          addEventListener('hashchange', readAddress);
+          addEventListener('resize', drawSpectra);
+          const closeMenus = e =>
+            document.querySelectorAll('.menu[open]').forEach(m => {
+              if (e.key === 'Escape' || (!e.key && !m.contains(e.target))) m.open = false;
+            });
+          addEventListener('pointerdown', closeMenus);
+          addEventListener('keydown', closeMenus);
+          $('#query').addEventListener('input', filterList);
+          $('#solvent').addEventListener('input', filterList);
+          $('#hydrogens').addEventListener('change', () => cards.forEach(c => c.redraw()));
+          for (const id of ['#upload-file', '#upload-kind']) $(id).addEventListener('change', runCompare);
+          document.querySelectorAll('[data-unit]').forEach(b =>
+            b.addEventListener('click', () => {
+              unit = b.dataset.unit;
+              drawSpectra();
+            }),
+          );
+        })
+        .catch(() => {
+          $('#summary').textContent = 'The dataset could not be loaded. Is browse_dataset still running?';
+        });
+    </script>
+  </body>
 </html>

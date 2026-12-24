@@ -1,5 +1,9 @@
 # [1.2.0]
 
+- `browse_dataset`: enable uploading `.csv` files to compare against spectra from dataset in the local build of browse.
+
+# [1.1.3]
+
 - `load_dataset_metadata` keeps casing of `mol`, `doi`, and does not return only lower case.
 - `load_dataset_metadata` returns canonical solvent names (e.g. `toluene` for `tol`) to fix `count_solvents`, `get_solvents` and `filter_records` per solvent.
 - `get_solvents_by_molecule` returns a sorted list of solvents for each system.
